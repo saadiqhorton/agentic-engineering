@@ -35,9 +35,10 @@ All notable changes to this project are documented here. The format follows
 - Restored harness verification (verified / blocked / documented-only) as
   [VERIFICATION.md](VERIFICATION.md), linked from the README and CONTRIBUTING,
   so the install table no longer reads as if every agent were equally proven.
-- `fix-issues` phase numbering: start at `02` when `.agentic/` already has
-  config/state/spec/plan (not only when state or spec exists), so config-only
-  adopts do not collide with initial phase `01`.
+- `fix-issues` phase numbering: the first phase from this skill is always at
+  least `02` (initial work owns `01`), so a config-only, empty, or still-being-
+  created `.agentic/` cannot produce `phases/01-slug` and collide with the
+  template's `01 (initial)` row.
 - `assets/state.md` notes that the video's `@./state.md` path means
   `.agentic/state.md` (or the active phase ledger) in this package.
 

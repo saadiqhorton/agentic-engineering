@@ -43,7 +43,7 @@ Read `assets/layout.md` and `assets/phases.md`.
 
 1. Ensure `.agentic/phases/` exists (create `.agentic/` if missing).
 2. List existing entries matching `NN-*`.
-3. Next number = max existing `NN` + 1. If there are none and `.agentic/` already has any of `state.md`, `spec/`, `config.md`, or `implementation-plan.md`, start at `02` (initial work counts as phase 01 — even a config-only adopt). Start at `01` only when `.agentic/` is empty or missing those.
+3. Next number = max(existing `NN`, `01`) + 1. The first `fix-issues` phase is therefore always at least `02`: initial work owns `01` (the `01 (initial)` row in `assets/state.md`), even when `.agentic/` is empty, config-only, or still being created. Never create a `01-…` folder from this skill.
 4. Create `.agentic/phases/NN-slug/` (no spaces) with:
    - `spec/00-issues.md` — scoped delta only
    - `state.md` — from `assets/phase-state.md`, filled for this phase
