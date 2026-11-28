@@ -63,12 +63,12 @@ for rel in \
 do
   [ -f "$tmp/app/$rel/spec-grill/SKILL.md" ] || fail "missing $rel/spec-grill/SKILL.md"
   count="$(find "$tmp/app/$rel" -mindepth 1 -maxdepth 1 -type d | wc -l)"
-  [ "$count" -eq 7 ] || fail "$rel has $count skill dirs, expected 7"
+  [ "$count" -eq 8 ] || fail "$rel has $count skill dirs, expected 8"
 done
 [ ! -d "$tmp/app/.copilot" ] || fail "project install created .copilot/"
 [ ! -d "$tmp/app/.windsurf" ] || fail "project install created legacy .windsurf/ (official is .devin/)"
-# amp overlaps agents; still 7 skills in .agents/skills
-ok "project --target all writes official folders (7 skills each), not .copilot or .windsurf"
+# amp overlaps agents; still 8 skills in .agents/skills
+ok "project --target all writes official folders (8 skills each), not .copilot or .windsurf"
 
 # Default project target is only the shared .agents/skills folder
 "$INSTALL" --project "$tmp/default" >/dev/null
@@ -159,7 +159,7 @@ if PATH="$nocurl" command -v wget >/dev/null; then fail "wget visible on nocurl 
 PATH="$nocurl" "$INSTALL" --project "$tmp/local-only" --target claude >/dev/null
 [ -f "$tmp/local-only/.claude/skills/spec-grill/SKILL.md" ] || fail "local clone install failed without git/curl"
 count="$(find "$tmp/local-only/.claude/skills" -mindepth 1 -maxdepth 1 -type d | wc -l)"
-[ "$count" -eq 7 ] || fail "local-only install has $count skill dirs, expected 7"
+[ "$count" -eq 8 ] || fail "local-only install has $count skill dirs, expected 8"
 ok "local clone install works with git, curl, and wget hidden from PATH"
 
 # Remote tarball fetch with git hidden (piped, so BASH_SOURCE is unset).
@@ -188,9 +188,9 @@ fi
 [ -f "$tmp/remote/.claude/skills/spec-grill/SKILL.md" ] || fail "git-free remote install of ref '$TEST_REF' fetched no claude skill (does '$TEST_REF' contain skills/?)"
 [ -f "$tmp/remote/.github/skills/spec-grill/SKILL.md" ] || fail "git-free remote install missing copilot skill"
 count="$(find "$tmp/remote/.claude/skills" -mindepth 1 -maxdepth 1 -type d | wc -l)"
-[ "$count" -eq 7 ] || fail "git-free remote install has $count skill dirs, expected 7"
+[ "$count" -eq 8 ] || fail "git-free remote install has $count skill dirs, expected 8"
 [ ! -d "$tmp/remote/.copilot" ] || fail "remote project install created .copilot/"
-ok "piped --ref tarball install works with git hidden from PATH (7 skills)"
+ok "piped --ref tarball install works with git hidden from PATH (8 skills)"
 
 # Bad ref: nonzero exit, HTTP 404, nothing installed.
 mkdir -p "$tmp/badref"

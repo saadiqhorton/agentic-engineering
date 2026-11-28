@@ -13,7 +13,7 @@ Bring a repo that was not started with this workflow onto the research → imple
 - Do not replace the repo's style, commands, or layout with the bundled templates. The repo wins. Templates in this skill's bundled `assets/` are a fallback when a file does not exist yet.
 - Do not invent requirements. Label every claim **Observed** (from the repo) or **Intended (ask user)**.
 - Do not write the full `spec/00`–`08` set unless the codebase actually supports that many files. Prefer a short tree.
-- Do not start implementation tickets in this skill. After the docs are in place, recommend a baseline test run (`review-code`) before any new `implement` work.
+- Do not start implementation tickets in this skill. After the docs are in place, recommend a baseline test run (`review-code`) before any new `implement` work. Observed bugs after adoption belong in `/fix-issues` (a new `development-tracker/` phase), not in a fake greenfield rewrite.
 - If `state.md` and an adopted `spec/` already look complete, say so, refresh only stale observed facts, and exit. It is safe to rerun this skill.
 - If `.agentic/config.md` already exists, keep it. Only change the ticket backend when the user asks (or send them to `/ticket-sync`).
 
@@ -110,12 +110,13 @@ If `state.md` is missing, create it (you may start from `assets/state.md` and ad
 
 `state.md` must include:
 
+- **Phases** / **Active phase** — root `.` for the adoption baseline; later `/fix-issues` passes add `development-tracker/NN - …/` (see `assets/phases.md`).
 - **Done (existing)** — a baseline of what already works, in plain language. This is not a fake list of completed scaffolding tickets. Do not turn shipped code into `todo` work.
-- **Known bugs and debt** — from `FIXME`/`TODO`, failing docs, and user-confirmed issues.
-- **Baseline review** — the inferred test command, and a place to record pass/fail, last run time, and notes. Leave the result as `not run` until the suite is actually executed.
+- **Known bugs and debt** — from `FIXME`/`TODO`, failing docs, and user-confirmed issues. Large fix passes should use `/fix-issues` rather than stuffing everything into this list alone.
+- **Baseline review** — the inferred test / lint / format commands, and a place to record pass/fail, last run time, and notes. Leave the result as `not run` until the suite is actually executed.
 - **Next tickets** — only the remaining work, as vertical slices, with blockers, spec files to read, acceptance criteria, and frontend vs backend (not both). Follow the `create-plan` ticket rules. Do not plan a ground-up rewrite unless the user asked for one.
 
-Recommend this next step explicitly: run the existing test suite and record the result in **Baseline review** before any new `implement` ticket. Prefer `/review-code` for that baseline run.
+Recommend this next step explicitly: run the existing test suite and record the result in **Baseline review** before any new `implement` ticket. Prefer `/review-code` for that baseline run. For a batch of post-ship bugs, recommend `/fix-issues`.
 
 If `tickets` is `linear` or `github` and the user already has remaining work to file, you may publish those next tickets now (blocker-first) and keep `state.md` as a thin index. Otherwise leave remaining work in `state.md` as local tickets; `/create-plan` or `/ticket-sync` can publish later.
 

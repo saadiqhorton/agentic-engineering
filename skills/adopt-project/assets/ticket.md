@@ -33,10 +33,17 @@ One vertical slice (one feature down the stack, not an entire horizontal layer).
 
 -
 
+## Bug / regression fields (when this ticket fixes an observed issue)
+
+- Observed:
+- Expected:
+- Evidence: (exact error text, status code, UI behavior — do not invent)
+
 ## Acceptance criteria
 
 - [ ]
 - [ ]
+- [ ] Regression test covers the failure (required for bug tickets)
 
 ## Handoff notes
 

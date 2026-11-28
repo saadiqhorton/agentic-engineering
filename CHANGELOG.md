@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-11-28
+
+### Added
+- `fix-issues`: post-launch / regression phase skill. Creates
+  `development-tracker/NN - <short name>/` with a scoped `spec/` delta,
+  phase `state.md`, and `implementation-plan.md`, leaving earlier phases
+  untouched. Tickets carry Observed / Expected / Evidence and require
+  regression tests; then reuse `implement` + `review-code` (format, lint,
+  full suite as final checks). Respects `local` / `linear` / `github` via
+  root `.agentic/config.md`.
+- Shared phase convention docs (`assets/phases.md`, `assets/phase-state.md`)
+  and **Phases** / **Active phase** fields on the root `state.md` template.
+
+### Changed
+- `create-plan`, `implement`, `review-code`, and `adopt-project` resolve the
+  active phase ledger; review-code records format/lint/full-suite final checks.
+- README lists eight skills and a short post-launch usage path.
+
 ## [0.3.0] - 2026-11-28
 
 First public release.

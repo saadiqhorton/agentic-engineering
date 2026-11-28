@@ -27,5 +27,5 @@ Fill from the repo; delete a line if it does not apply.
 
 ### Workflow
 
-Research, implement, and test. For remaining work: `/create-plan` only if the ticket list in `state.md` needs a revision, `/implement` for the next unblocked ticket, `/review-code` after each ticket and for the baseline test run. Do not start new tickets until the baseline review is recorded, unless the user explicitly overrides that.
+Research, implement, and test. For remaining work: `/create-plan` only if the ticket list in `state.md` needs a revision, `/implement` for the next unblocked ticket, `/review-code` after each ticket and for the baseline test run. Do not start new tickets until the baseline review is recorded, unless the user explicitly overrides that. Observed bugs after a ship go through `/fix-issues` (new `development-tracker/NN - …/` phase); do not overwrite the adoption baseline.
 <!-- agentic-engineering:end -->

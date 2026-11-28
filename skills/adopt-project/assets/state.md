@@ -11,12 +11,25 @@ This is a template. Fill it during `create-plan` and update it after every `impl
 - Design spec: `spec/06-ui-design.md`
 - Reference images:
 
+## Phases
+
+Initial work lives at the repo root (`spec/`, this file). Later passes (post-launch fixes, major follow-ups) use `development-tracker/NN - Short name/` with their own `spec/` and `state.md`. See `phases.md` in each skill's `assets/`. `/fix-issues` creates the next folder.
+
+| Phase | Path | Role |
+| --- | --- | --- |
+| 01 (initial) | `.` (repo root) | Project creation / adoption |
+
+**Active phase:** `.`
+
+When **Active phase** is a `development-tracker/…` path, `implement` and `review-code` read that folder's `state.md` and `spec/` first. Leave earlier phases untouched.
+
 ## How to use this ledger
 
-1. Read this file first.
-2. Read the spec files listed on the ticket you are about to implement.
-3. Implement only the next unblocked ticket.
-4. Update status and the handoff section before you stop.
+1. Resolve the **Active phase** (above). If it is not `.`, open that folder's `state.md` and work there instead of the root ticket list.
+2. Read this file first when the active phase is root.
+3. Read the spec files listed on the ticket you are about to implement.
+4. Implement only the next unblocked ticket.
+5. Update status and the handoff section before you stop.
 
 Review instruction from the source video (pasted into `state.md` there). After implementation, run it with a fresh agent (`review-code`):
 

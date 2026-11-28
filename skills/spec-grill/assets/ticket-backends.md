@@ -1,6 +1,8 @@
 # Ticket backends
 
-Shared rules for `create-plan`, `implement`, `review-code`, `adopt-project`, `spec-grill`, and `ticket-sync`. Read `.agentic/config.md` in the current project before creating or moving tickets. If that file is missing, treat the backend as `local` and, on a first-time setup, ask the user once (recommended answer: `local` unless they already use Linear or GitHub Issues for this repo). Then write `.agentic/config.md` from this skill's bundled `assets/config.md`. Do not overwrite an existing config without asking.
+Shared rules for `create-plan`, `implement`, `review-code`, `adopt-project`, `spec-grill`, `fix-issues`, and `ticket-sync`. Read `.agentic/config.md` in the current project before creating or moving tickets. If that file is missing, treat the backend as `local` and, on a first-time setup, ask the user once (recommended answer: `local` unless they already use Linear or GitHub Issues for this repo). Then write `.agentic/config.md` from this skill's bundled `assets/config.md`. Do not overwrite an existing config without asking.
+
+Phase folders under `development-tracker/` use the **same** root `.agentic/config.md`. Their `state.md` is either the full local ledger for that phase or a thin index of tracker IDs, same rules as root.
 
 ## What we borrow from Matt Pocock's skills
 

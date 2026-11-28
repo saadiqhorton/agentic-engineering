@@ -6,13 +6,13 @@
   },
   "metadata": {
     "description": "Plugins by Saadiq Horton",
-    "version": "0.3.0"
+    "version": "0.4.0"
   },
   "plugins": [
     {
       "name": "agentic-engineering",
       "source": "./",
-      "description": "Reusable research, spec, plan, implement, and review skills for coding projects, including adopting existing repos and optional Linear or GitHub ticket backends. Adapted from Manware's agentic engineering workflow.",
+      "description": "Reusable research, spec, plan, implement, review, and post-launch fix skills for coding projects, including adopting existing repos and optional Linear or GitHub ticket backends. Adapted from Manware's agentic engineering workflow.",
       "category": "development",
       "keywords": [
         "agent-skills",

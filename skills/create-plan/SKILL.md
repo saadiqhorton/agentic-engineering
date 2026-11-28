@@ -7,17 +7,18 @@ description: Create an implementation plan and a state.md ledger/tracker for age
 
 Do not start this skill unless the user explicitly asked for it.
 
-## Existing projects and ticket backends
+## Existing projects, phases, and ticket backends
 
 - If this repo already has substantial code and no `state.md`, suggest `/adopt-project` first (unless the user explicitly wants a greenfield plan anyway).
-- If `state.md` already exists, do not wipe **Done (existing)**, **Baseline review**, known debt, or a tracker index. Add or revise only upcoming tickets.
+- If the user wants a **bug / post-launch** pass, prefer `/fix-issues` (new `development-tracker/NN - …/` folder) instead of rewriting the root plan. See `assets/phases.md`.
+- If `state.md` already exists, do not wipe **Done (existing)**, **Baseline review**, known debt, **Phases**, or a tracker index. Add or revise only upcoming tickets for the **Active phase** (root or a phase folder).
 - Follow the repo's existing style and the test/lint/build/run commands in `AGENTS.md` or `.agentic/config.md` over the bundled templates.
 - Before publishing tickets, read `.agentic/config.md` and this skill's bundled `assets/ticket-backends.md`.
-  - `local` (default): write the full ledger into `state.md`, unchanged from the source video.
+  - `local` (default): write the full ledger into the active phase's `state.md`, unchanged from the source video.
   - `linear` or `github`: after the user approves the breakdown, publish tickets to the tracker in blocker-first order, then write a thin `state.md` index of IDs. If the Linear MCP or `gh` is unavailable, degrade to `local` for this run and say so.
 
 
-Read the current `spec/` files and `AGENTS.md` fully before planning. Ask the user when requirements are ambiguous. Never invent requirements.
+Read the current `spec/` files (root or active phase) and `AGENTS.md` fully before planning. Ask the user when requirements are ambiguous. Never invent requirements.
 
 ## Prompt
 
@@ -25,7 +26,7 @@ Use this on-screen prompt from the source video:
 
 > create an implementation plan for this project and a state.md file that acts as a ledger/tracker for agents working in different chat sessions. state.md will be the first file any new agent reads before implementation
 
-Write the plan and create `state.md` at the project root if it does not exist. If it already exists, merge: keep **Done (existing)**, **Baseline review**, debt, and any tracker index, and update the upcoming ticket list. Start from `assets/state.md` and `assets/ticket.md` (bundled with this skill) only when you are creating a new file.
+Write the plan and create `state.md` at the project root if it does not exist (include the **Phases** / **Active phase** fields from `assets/state.md`). If it already exists, merge: keep **Done (existing)**, **Baseline review**, debt, **Phases**, and any tracker index, and update the upcoming ticket list for the active phase. When **Active phase** is under `development-tracker/`, write tickets into that folder's `state.md` instead of replacing the root ticket list. Start from `assets/state.md` and `assets/ticket.md` (bundled with this skill) only when you are creating a new file.
 
 `state.md` is the handoff ledger. Older agents must leave enough in it that a newer agent in a new chat session can pick up the remaining work.
 
