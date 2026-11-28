@@ -13,7 +13,7 @@
 #
 # Targets (docs are linked in README.md):
 #   agents  ~/.agents/skills  read by Codex, Cursor, GitHub Copilot, OpenCode, Amp, Goose, Windsurf, Gemini CLI
-#   claude  ~/.claude/skills  read by Claude Code (also read by Copilot, OpenCode, Amp, Goose, Cline)
+#   claude  ~/.claude/skills  read by Claude Code (also read by OpenCode, Amp, Goose)
 #   cline   ~/.cline/skills   read by Cline
 #   kiro    ~/.kiro/skills    read by Kiro
 set -euo pipefail
