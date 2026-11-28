@@ -27,9 +27,11 @@ Usage:
   curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- [options]
 
 When you run ./install.sh from a clone, the skills next to the script are used
-unless you pass --ref, which fetches that git ref instead. When the script is
-piped (curl | bash) and no local skills/ folder is available, the installer
-clones the repo (see --ref and AGENTIC_ENGINEERING_REPO).
+unless you pass --ref, which downloads that GitHub ref as a tarball instead.
+When the script is piped (curl | bash) and no local skills/ folder is
+available, the installer downloads a GitHub tarball (see --ref and
+AGENTIC_ENGINEERING_REPO). That needs curl or wget, and tar;
+git is not required.
 
 Scope:
   The default is user-scope (folders under $HOME), which keeps existing
@@ -64,9 +66,10 @@ Options:
   --scope SCOPE     user                            `user` (home directory) or
                                                     `project` (repo-local). 
                                                     --project implies project.
-  --ref REF         unset; when a clone is          Install skills from this git
-                    required, main                  branch, tag, or commit. Also
-                                                    settable with
+  --ref REF         unset; when a download is       Install skills from this
+                    required, main                  GitHub branch, tag, or
+                                                    commit (downloaded as a
+                                                    tarball). Also settable with
                                                     AGENTIC_ENGINEERING_REF (the
                                                     flag wins if both are set).
   --list            off                             Print each target and the
@@ -79,8 +82,10 @@ Environment:
   Variable                      Default
   HOME                          your current home; user-scope installs go here
   AGENTIC_ENGINEERING_REPO      https://github.com/saadiqhorton/agentic-engineering.git
-                                Git URL to clone when skills are not available
-                                locally or when --ref is set
+                                GitHub repo (https URL or owner/repo) to
+                                download from when skills are not available
+                                locally or when --ref is set.
+                                git is not required.
   AGENTIC_ENGINEERING_REF       unset; same as --ref, flag wins if both are set
 
 Targets and install paths (user-scope, then project-scope with --project DIR):
@@ -277,25 +282,83 @@ if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ] && [ -r "${BASH_SO
   script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 fi
 
-fetch_repo() {
-  local dest="$1" ref="$2"
-  has git || { echo "git is required to fetch skills (install git, or run ./install.sh from a clone)." >&2; exit 1; }
-  mkdir -p "$dest"
-  if [ -n "$ref" ]; then
-    echo "Fetching $REPO at ref $ref ..."
-    if git clone --depth 1 --branch "$ref" "$REPO" "$dest" >/dev/null 2>&1; then
-      return 0
+# Derive GitHub owner/repo from AGENTIC_ENGINEERING_REPO.
+# Accepts https://github.com/owner/repo[.git] or owner/repo (and the common
+# git@github.com:owner/repo.git form).
+github_slug() {
+  local r="$1"
+  r="${r%/}"
+  r="${r%.git}"
+  case "$r" in
+    https://github.com/*|http://github.com/*)
+      r="${r#*://github.com/}"
+      ;;
+    https://www.github.com/*|http://www.github.com/*)
+      r="${r#*://www.github.com/}"
+      ;;
+    ssh://git@github.com/*)
+      r="${r#ssh://git@github.com/}"
+      ;;
+    git@github.com:*)
+      r="${r#git@github.com:}"
+      ;;
+  esac
+  case "$r" in
+    */*/*|"")
+      echo "cannot derive GitHub owner/repo from AGENTIC_ENGINEERING_REPO=$1 (use https://github.com/owner/repo.git or owner/repo)." >&2
+      exit 1
+      ;;
+    */*)
+      if [ -n "${r%/*}" ] && [ -n "${r#*/}" ] && [ "${r#*/}" = "${r##*/}" ]; then
+        printf '%s\n' "$r"
+        return 0
+      fi
+      ;;
+  esac
+  echo "cannot derive GitHub owner/repo from AGENTIC_ENGINEERING_REPO=$1 (use https://github.com/owner/repo.git or owner/repo)." >&2
+  exit 1
+}
+
+fetch_tarball() {
+  local url="$1" out="$2" code
+  if has curl; then
+    code="$(curl -sS -L --connect-timeout 30 -o "$out" -w '%{http_code}' "$url")" || code="000"
+    if [ "$code" != "200" ]; then
+      rm -f "$out"
+      echo "failed to fetch skills from $url (HTTP $code). Check --ref / AGENTIC_ENGINEERING_REF and AGENTIC_ENGINEERING_REPO." >&2
+      exit 1
     fi
-    # Tags and branch names work with --branch; a raw commit SHA may not.
-    rm -rf "$dest"
-    mkdir -p "$dest"
-    git clone --depth 1 "$REPO" "$dest" >/dev/null 2>&1 || git clone "$REPO" "$dest"
-    git -C "$dest" fetch --depth 1 origin "$ref" >/dev/null
-    git -C "$dest" checkout --detach FETCH_HEAD >/dev/null
+  elif has wget; then
+    if ! wget -q -O "$out" "$url"; then
+      rm -f "$out"
+      echo "failed to fetch skills from $url. Check --ref / AGENTIC_ENGINEERING_REF and AGENTIC_ENGINEERING_REPO." >&2
+      exit 1
+    fi
   else
-    echo "Fetching $REPO (default branch) ..."
-    git clone --depth 1 "$REPO" "$dest" >/dev/null
+    echo "curl or wget is required to fetch skills (install one of them, or run ./install.sh from a clone)." >&2
+    exit 1
   fi
+}
+
+fetch_repo() {
+  local dest="$1" ref="$2" slug url tarball
+  has tar || { echo "tar is required to unpack skills (install tar, or run ./install.sh from a clone)." >&2; exit 1; }
+  if ! has curl && ! has wget; then
+    echo "curl or wget is required to fetch skills (install one of them, or run ./install.sh from a clone)." >&2
+    exit 1
+  fi
+  slug="$(github_slug "$REPO")"
+  url="https://codeload.github.com/${slug}/tar.gz/${ref}"
+  tarball="$(mktemp "${TMPDIR:-/tmp}/agentic-engineering.XXXXXX")"
+  CLEANUP_DIRS+=("$tarball")
+  echo "Fetching $url ..."
+  fetch_tarball "$url" "$tarball"
+  mkdir -p "$dest"
+  if ! tar -xzf "$tarball" -C "$dest" --strip-components=1; then
+    echo "failed to unpack the skills tarball from $url." >&2
+    exit 1
+  fi
+  rm -f "$tarball"
 }
 
 SRC=""

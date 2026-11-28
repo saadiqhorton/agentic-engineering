@@ -35,6 +35,10 @@ First public release.
   project-scope path tests (`scripts/test-install.sh`).
 
 ### Fixed
+- `install.sh` downloads a GitHub tarball with `curl` (or `wget`) and `tar` when
+  piped or when `--ref` is set, instead of running `git clone`. `git` is not
+  required. `AGENTIC_ENGINEERING_REPO` accepts a GitHub `https` URL or `owner/repo`.
+  A missing ref returns a clear error (HTTP 404) and installs nothing.
 - User-scope auto-detection no longer writes the shared `~/.agents/skills` when only
   Cursor, Gemini CLI, or Windsurf/Devin is detected (it duplicated skills and made
   Gemini report skill conflicts); those agents now get only their own folder. Detection

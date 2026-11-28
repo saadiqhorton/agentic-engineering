@@ -18,7 +18,10 @@ ok() { echo "ok:  $*"; }
 "$INSTALL" --help | grep -q 'DIR/.cursor/skills' || fail "--help missing Cursor project path"
 "$INSTALL" --help | grep -q 'DIR/.gemini/skills' || fail "--help missing Gemini project path"
 "$INSTALL" --help | grep -q 'DIR/.devin/skills' || fail "--help missing Windsurf/Devin project path"
-ok "help mentions project-scope flags and official paths"
+"$INSTALL" --help | grep -q 'git is not required' || fail "--help should say git is not required"
+"$INSTALL" --help | grep -q 'tarball' || fail "--help should mention tarball download"
+if "$INSTALL" --help | grep -q 'clones the repo'; then fail "--help still says the installer clones the repo"; fi
+ok "help mentions project-scope flags, official paths, and git-free tarball fetch"
 
 # User-scope --list (HOME overridden)
 out="$(HOME="$tmp/home" "$INSTALL" --list)"
@@ -99,6 +102,65 @@ detect_check .config/opencode opencode
 detect_check .pi pi
 detect_check .copilot copilot
 ok "user-scope detection maps each agent to its own folder only"
+
+# Build a PATH that includes common tools from /usr/bin and /bin but omits
+# named commands. Used to prove remote install does not need git, and that a
+# local clone does not need git, curl, or wget.
+make_path() {
+  local bindir d f n skip
+  bindir="$(mktemp -d "$tmp/bin.XXXXXX")"
+  for d in /usr/bin /bin /usr/local/bin; do
+    [ -d "$d" ] || continue
+    for f in "$d"/*; do
+      n="${f##*/}"
+      skip=0
+      for hide in "$@"; do
+        case "$n" in
+          "$hide"|"$hide"-*) skip=1; break ;;
+        esac
+      done
+      [ "$skip" -eq 0 ] || continue
+      [ -e "$bindir/$n" ] || ln -s "$f" "$bindir/$n"
+    done
+  done
+  printf '%s\n' "$bindir"
+}
+
+nogit="$(make_path git)"
+if PATH="$nogit" command -v git >/dev/null; then fail "git visible on nogit PATH"; fi
+nocurl="$(make_path git curl wget)"
+if PATH="$nocurl" command -v git >/dev/null; then fail "git visible on nocurl PATH"; fi
+if PATH="$nocurl" command -v curl >/dev/null; then fail "curl visible on nocurl PATH"; fi
+if PATH="$nocurl" command -v wget >/dev/null; then fail "wget visible on nocurl PATH"; fi
+
+# Local clone uses files next to the script: no network, no git/curl/wget needed.
+PATH="$nocurl" "$INSTALL" --project "$tmp/local-only" --target claude >/dev/null
+[ -f "$tmp/local-only/.claude/skills/spec-grill/SKILL.md" ] || fail "local clone install failed without git/curl"
+count="$(find "$tmp/local-only/.claude/skills" -mindepth 1 -maxdepth 1 -type d | wc -l)"
+[ "$count" -eq 7 ] || fail "local-only install has $count skill dirs, expected 7"
+ok "local clone install works with git, curl, and wget hidden from PATH"
+
+# Remote tarball fetch with git hidden (piped, so BASH_SOURCE is unset).
+# Uses the already-pushed branch so CI can reach the tarball.
+PATH="$nogit" bash -c 'cat "$1" | bash -s -- --project "$2" --target claude --target copilot --ref publish-v0.3.0' _ "$INSTALL" "$tmp/remote"
+[ -f "$tmp/remote/.claude/skills/spec-grill/SKILL.md" ] || fail "git-free remote install missing claude skill"
+[ -f "$tmp/remote/.github/skills/spec-grill/SKILL.md" ] || fail "git-free remote install missing copilot skill"
+count="$(find "$tmp/remote/.claude/skills" -mindepth 1 -maxdepth 1 -type d | wc -l)"
+[ "$count" -eq 7 ] || fail "git-free remote install has $count skill dirs, expected 7"
+[ ! -d "$tmp/remote/.copilot" ] || fail "remote project install created .copilot/"
+ok "piped --ref tarball install works with git hidden from PATH (7 skills)"
+
+# Bad ref: nonzero exit, HTTP 404, nothing installed.
+mkdir -p "$tmp/badref"
+set +e
+out="$(PATH="$nogit" "$INSTALL" --project "$tmp/badref" --target claude --ref no-such-ref-xyz-abc 2>&1)"
+rc=$?
+set -e
+[ "$rc" -ne 0 ] || fail "bad --ref should fail, got rc=0: $out"
+echo "$out" | grep -q 'HTTP 404' || fail "bad --ref message should include HTTP 404: $out"
+[ -z "$(find "$tmp/badref" -name SKILL.md -print -quit)" ] || fail "bad --ref installed files"
+ok "bad --ref exits nonzero with HTTP 404 and installs nothing"
+
 
 echo
 echo "all install.sh tests passed"
