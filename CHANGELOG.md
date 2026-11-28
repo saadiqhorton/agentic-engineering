@@ -36,6 +36,12 @@ All notable changes to this project are documented here. The format follows
   [VERIFICATION.md](VERIFICATION.md), linked from the README and CONTRIBUTING,
   so the install table no longer reads as if every agent were equally proven.
 
+### Migration
+- After upgrading from 0.3.0, root `spec/` and `state.md` are no longer read by
+  any skill. Run `/adopt-project` (or the migration steps in `assets/layout.md`)
+  to move root `spec/`, `state.md`, and any `development-tracker/` phases under
+  `.agentic/`; nothing is deleted automatically.
+
 ## [0.3.0] - 2026-11-28
 
 First public release.
