@@ -68,9 +68,9 @@ If inventory found root `spec/` / `state.md` / `implementation-plan.md` or `deve
 
 1. Create `.agentic/` if missing.
 2. Merge at **file** granularity (not whole directories). For each file under root `spec/` → `.agentic/spec/`, and for root `state.md` / `implementation-plan.md` → the matching `.agentic/` paths: **copy** when the same relative path is absent; if it already exists, **list it as skipped** and **ask** which copy wins before overwriting. Do not leave remaining root `spec/` files behind just because `.agentic/spec/` (or some files in it) already exist.
-3. For each legacy phase folder, map into `.agentic/phases/NN-kebab-slug/` (spaces → hyphens; lowercase slug) and merge files the same way — absent → copy; present → list skipped and ask which wins. Do not skip an entire phase because the destination directory exists.
-4. Refresh **Phases** / **Active phase** in `.agentic/state.md` to the new relative paths.
-5. Leave the old paths in place until the user confirms removal. Never silently delete. Report copied paths, skipped paths, and open conflicts.
+3. For each legacy phase folder, map into `.agentic/phases/NN-kebab-slug/` (spaces → hyphens; lowercase slug) and merge files the same way — absent → copy; present → list skipped and ask which wins. Do not skip an entire phase because the destination directory exists. If the destination still has no `state.md`, create one from `assets/phase-state.md` (fill Name / Folder).
+4. Refresh **Phases** in `.agentic/state.md` to the new relative paths. Set **Active phase** only to a folder that has `state.md` (usually `.` after migrating the primary ledger; never point Active at a phase that still lacks one).
+5. Leave the old paths in place until the user confirms removal. Never silently delete. Report copied paths, skipped paths, created phase ledgers, and open conflicts.
 
 If they decline migration, continue writing new files under `.agentic/` and note that both layouts may coexist until they migrate.
 

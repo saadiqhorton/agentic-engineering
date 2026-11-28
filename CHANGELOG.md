@@ -43,6 +43,8 @@ All notable changes to this project are documented here. The format follows
   `.agentic/`; nothing is deleted automatically. Migration merges at **file**
   granularity (copy when absent; list skips and ask which wins on conflict) so
   a pre-existing `.agentic/spec/` does not strand remaining root `spec/` files.
+  Migrated phase folders missing `state.md` get one from `assets/phase-state.md`;
+  **Active phase** is set only to a path that has a ledger.
 
 ## [0.3.0] - 2026-11-28
 
