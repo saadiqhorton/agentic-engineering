@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install validators
-        run: pip install "skills-ref==0.1.1" "jsonschema==4.23.0" "pyyaml==6.0.2"
+        run: pip install -r requirements-ci.txt
       - name: Validate skills, manifests, versions, bundled assets
         run: |
           python scripts/test-validate.py

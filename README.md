@@ -371,7 +371,7 @@ None of the agents above were run end to end on a coding task; verification cove
 ## Development
 
 ```bash
-pip install skills-ref jsonschema pyyaml
+pip install -r requirements-ci.txt                # pinned validator deps (CI installs the same file)
 python scripts/test-validate.py                 # validate.py helper tests
 python scripts/validate.py                      # skills, manifests, versions, bundled assets
 for d in skills/*/; do agentskills validate "$d"; done
