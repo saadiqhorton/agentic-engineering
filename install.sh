@@ -184,9 +184,11 @@ detect() {
 
 cleanup() {
   local d
-  for d in "${CLEANUP_DIRS[@]:-}"; do
+  [ ${#CLEANUP_DIRS[@]} -eq 0 ] && return 0
+  for d in "${CLEANUP_DIRS[@]}"; do
     [ -n "$d" ] && rm -rf "$d"
   done
+  return 0
 }
 trap cleanup EXIT
 
