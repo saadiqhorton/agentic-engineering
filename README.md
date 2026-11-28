@@ -64,7 +64,7 @@ Every supported agent has a **user-scope** install (folders under your home dire
 
 The shared portable project folder is `.agents/skills/`. Codex, Cursor, Copilot, OpenCode, Amp, Goose, Windsurf/Devin, Gemini CLI, and Pi all read it. Use an agent-specific project folder when you want that agent's official path (for example `.claude/skills/` or `.github/skills/`).
 
-Pick the row for your agent. Commands below refer to this repo, `saadiqhorton/agentic-engineering`. Pin a released version with `--ref v0.3.0` (or `@v0.3.0` on a Pi git URL). The `v0.3.0` tag is created at the merge commit onto `main`; see [RELEASING.md](RELEASING.md).
+Pick the row for your agent. Commands below refer to this repo, `saadiqhorton/agentic-engineering`. Installs track `main`.
 
 | Agent | User-scope | Project-scope | Docs |
 | --- | --- | --- | --- |
@@ -102,9 +102,9 @@ GitHub's own CLI does the same: `gh skill install saadiqhorton/agentic-engineeri
 
 ### install.sh
 
-No Node or `gh` needed. You can run the script from a clone, or pipe it from GitHub. A remote (piped or `--ref`) install needs `curl` or `wget`, and `tar`; `git` is not required. `./install.sh --help` prints the same options, defaults, paths, and examples as this section.
+No Node or `gh` needed. You can run the script from a clone, or pipe it from GitHub. A remote (piped) install needs `curl` or `wget`, and `tar`; `git` is not required. `./install.sh --help` prints the same options, defaults, paths, and examples as this section.
 
-When you run `./install.sh` from a clone, the skills next to the script are used unless you pass `--ref`, which downloads that GitHub ref as a tarball instead. When the script is piped (`curl | bash`) and no local `skills/` folder is available, the installer downloads a GitHub tarball (see `--ref` and `AGENTIC_ENGINEERING_REPO`). It never overwrites an existing skill folder unless you pass `--force`.
+When you run `./install.sh` from a clone, the skills next to the script are used. When the script is piped (`curl | bash`) and no local `skills/` folder is available, the installer downloads a GitHub tarball of `main` (see `AGENTIC_ENGINEERING_REPO`). It never overwrites an existing skill folder unless you pass `--force`.
 
 ```bash
 # local clone
@@ -113,7 +113,7 @@ cd agentic-engineering
 ./install.sh --help
 ```
 
-To pin this release, curl the `v0.3.0` tag and pass `--ref v0.3.0` so the script and the skills match. On `main` you can omit `--ref`. The tag is created at the merge commit; see [RELEASING.md](RELEASING.md).
+The curl one-liners fetch `install.sh` from `main`, and a piped install downloads the skills from `main`.
 
 The default is still **user-scope** (`$HOME`) when you pass neither `--project` nor `--scope project`, so existing user-scope commands keep working. Inside a git repo, prefer `--project` (or `--scope project`) so the skills land in the repository instead of your home directory.
 
@@ -127,7 +127,7 @@ The default is still **user-scope** (`$HOME`) when you pass neither `--project` 
 | `--target NAME` | detected agents (user-scope), or `agents` when project-scope is set | Install only this target (repeatable). Values: `agents`, `claude`, `cursor`, `cline`, `kiro`, `opencode`, `pi`, `amp`, `copilot`, `gemini`, `windsurf`, or `all`. |
 | `--project [DIR]` | unset (user-scope, `$HOME`) | Project-scope install into `DIR` instead of your home directory. `DIR` defaults to the current working directory when omitted. Same as `--scope project`. See the path table. |
 | `--scope SCOPE` | `user` | `user` (home directory) or `project` (repo-local). `--project` implies project. Later flags win if both are passed. |
-| `--ref REF` | unset; when a download is required, `main` | Install skills from this GitHub branch, tag, or commit (downloaded as a tarball). Also settable with `AGENTIC_ENGINEERING_REF` (the flag wins if both are set). |
+| `--ref REF` | unset; when a download is required, `main` | Optional. Pin a branch or commit, for example `--ref <branch-or-commit>` (downloaded as a tarball). Also settable with `AGENTIC_ENGINEERING_REF` (the flag wins if both are set). |
 | `--list` | off | Print each target and the folder it would use, then exit. Honors `--project` and `--scope`. |
 
 When neither `--target` nor `--project` is given, user-scope install picks targets from each agent's command on `PATH` or its config folder: `agents` (Codex, Goose, or an existing `~/.agents`), `claude`, `cline`, `kiro`, `opencode`, `pi`, `amp`, `copilot`, `gemini`, `cursor`, `windsurf` (Windsurf or Devin). Cursor, Gemini, and Windsurf/Devin are matched to their own folders only, so detecting one of them does not also write the shared `~/.agents/skills`. If nothing is detected, the script exits with a message asking for `--target`.
@@ -171,7 +171,6 @@ Local clone (`./install.sh <flags>`):
 ./install.sh --project ~/code/my-app --target claude
 ./install.sh --scope project --target cursor --target copilot
 ./install.sh --project --target all
-./install.sh --ref v0.3.0 --force
 ./install.sh --list
 ./install.sh --project --list
 ```
@@ -184,7 +183,6 @@ curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/ma
 curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- --project
 curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- --project ~/code/my-app --target claude
 curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- --scope project --target all
-curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/v0.3.0/install.sh | bash -s -- --ref v0.3.0 --force
 curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- --list
 curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- --project --list
 ```
@@ -290,7 +288,6 @@ This repo is a [Pi package](https://docs.pi.dev/latest/packages): `package.json`
 ```bash
 # user-scope (writes ~/.pi/agent/settings.json)
 pi install git:github.com/saadiqhorton/agentic-engineering
-# pin a release tag: pi install git:github.com/saadiqhorton/agentic-engineering@v0.3.0
 # or from a clone:     pi install ./agentic-engineering
 
 # project-scope (writes .pi/settings.json; loaded after project trust)
@@ -350,14 +347,14 @@ The skills read templates (`state.md`, `AGENTS.md`, `.agentic/config.md`, the `s
 
 ## Verification status
 
-Checked on 2026-11-28 against this repo during the v0.3.0 release (before the `v0.3.0` tag existed). User-scope checks used a clean home directory. Project-scope checks used a temporary git repo and a separate empty `$HOME`, so the harness could only see the project folders (plus its own built-ins). CLIs: Claude Code 2.1.332, Codex CLI 0.172.0, Gemini CLI 0.71.1, OpenCode 2.4.2 (`@opencode/cli`), Pi 1.7.0 (`@earendil-works/pi-coding-agent`), Goose 1.61.1, Cline 3.0.76, GitHub Copilot CLI 1.0.117, Amp 0.0.1795881634-gdb9f00, Kiro CLI 3.7.1, `npx skills` 1.9.1, `gh` 2.103.0, Cursor CLI 2026.11.22-e9042b2.
+Checked on 2026-11-28 against this repo (package version 0.3.0). User-scope checks used a clean home directory. Project-scope checks used a temporary git repo and a separate empty `$HOME`, so the harness could only see the project folders (plus its own built-ins). CLIs: Claude Code 2.1.332, Codex CLI 0.172.0, Gemini CLI 0.71.1, OpenCode 2.4.2 (`@opencode/cli`), Pi 1.7.0 (`@earendil-works/pi-coding-agent`), Goose 1.61.1, Cline 3.0.76, GitHub Copilot CLI 1.0.117, Amp 0.0.1795881634-gdb9f00, Kiro CLI 3.7.1, `npx skills` 1.9.1, `gh` 2.103.0, Cursor CLI 2026.11.22-e9042b2.
 
 | Agent | User-scope | Project-scope |
 | --- | --- | --- |
 | Claude Code | **Verified:** `claude plugin validate .`, marketplace add, plugin install, and the one-step `claude plugin install agentic-engineering --marketplace saadiqhorton/agentic-engineering` (`claude plugin list` shows `agentic-engineering@saadiqhorton-plugins` 0.3.0 enabled). A copy into `~/.claude/skills` and `claude --plugin-dir <clone>` each listed all 7 in the `init` event (`--plugin-dir` names them `agentic-engineering:<skill>`). | **Verified:** `./install.sh --project --target claude` writes all 7 skills to `.claude/skills/`. `claude -p ... --output-format stream-json --verbose` emits a `system`/`init` event whose `skills` list (read from an empty `$HOME`, no login, no model call) contained all 7. The same check with skills only in `.agents/skills/` listed none of them, so Claude Code does not read `.agents/skills/`. |
 | OpenAI Codex | **Verified:** `codex plugin marketplace add`, `codex plugin add`, `codex plugin list` (installed, enabled, 0.3.0). `app-server` `skills/list` then showed `agentic-engineering:<skill>` for all 7, and a copy into `~/.agents/skills` listed all 7 at `scope: "user"`. Skill invocation inside a model session not tried. | **Verified:** `./install.sh --project --target agents` writes all 7 skills to `.agents/skills/`. `codex app-server` (no login needed) answered a `skills/list` request with all 7 at `scope: "repo"`. Skills only in `.claude/skills/` were not listed. The same folder was discovered by Goose, Gemini CLI, `npx skills`, and `gh skill list` (below). |
 | OpenCode | **Verified:** skills copied to `~/.config/opencode/skills`; after `opencode service start`, `opencode api GET /api/skill` listed all 7 (plus built-ins). A first `opencode api --standalone GET /api/skill` can return an empty list before skills finish loading. | **Verified:** skills copied only to `.opencode/skills/` (empty home). `opencode serve` in that repo, then `opencode api --server … GET /api/skill`, listed all 7 from `.opencode/skills/` (plus built-ins). The first request can be empty; the second succeeded after skills loaded. |
-| Pi | **Verified:** `pi install` of a local path and of a git URL pinned to this release; `pi list` showed the package; `pi --mode rpc` `get_commands` listed `skill:adopt-project` through `skill:ticket-sync` (7/7). The same 7 appeared after a copy into `~/.pi/agent/skills` and `~/.agents/skills`. | **Verified:** `./install.sh --project --target pi` into `.pi/skills/`; `pi --mode rpc --approve` `get_commands` listed all 7 with paths under the project `.pi/skills/` folder (empty home). `pi install -l` of a local clone wrote `.pi/settings.json` only (no user settings file) and `get_commands` listed the same 7 after project trust (`--approve`). |
+| Pi | **Verified:** `pi install` of a local path and of `git:github.com/saadiqhorton/agentic-engineering`; `pi list` showed the package; `pi --mode rpc` `get_commands` listed `skill:adopt-project` through `skill:ticket-sync` (7/7). The same 7 appeared after a copy into `~/.pi/agent/skills` and `~/.agents/skills`. | **Verified:** `./install.sh --project --target pi` into `.pi/skills/`; `pi --mode rpc --approve` `get_commands` listed all 7 with paths under the project `.pi/skills/` folder (empty home). `pi install -l` of a local clone wrote `.pi/settings.json` only (no user settings file) and `get_commands` listed the same 7 after project trust (`--approve`). |
 | GitHub Copilot CLI | **Verified:** skills copied to `~/.copilot/skills`; `copilot skill list --json` listed all 7 (plus built-in Copilot skills). No login was required for listing. | **Verified:** `./install.sh --project --target copilot` writes to the official `.github/skills/` folder (not `.copilot/skills`). `copilot skill list --json` listed all 7 with `"source": "project"` and paths under `.github/skills/` (empty home; only Copilot's own built-ins lived under that home cache). |
 | Goose | **Verified:** skills copied to `~/.agents/skills`; `goose skills list` listed all 7 (plus built-ins). No model key was required. | **Verified:** the same command, from a temp repo with skills only in `.agents/skills/` and an empty home, listed all 7 with paths under the project `.agents/skills/` folder (plus built-ins). |
 | Cline CLI | **Verified:** `cline skill add` (wraps `npx skills`) installed all 7 into project `.agents/skills`; `cline skill list` showed them. A copy into `~/.cline/skills` (the path in Cline's own docs) was not visible to `cline skill list -g`, which uses the skills-CLI paths. The Cline IDE itself was not opened. | **Partial.** `./install.sh --project --target cline` writes all 7 to the official `.cline/skills/` folder. `cline skill list` does **not** list that folder (it wraps `npx skills`, which looks at `.agents/skills/`). In a repo that has `.agents/skills/`, `cline skill list` listed all 7 from that shared folder. Discovery of `.cline/skills/` by the Cline IDE was not run (documented only). |
@@ -384,7 +381,7 @@ AE_TEST_REF=<your-branch> scripts/test-install.sh   # same, while the branch is 
 claude plugin validate .                        # needs Claude Code
 ```
 
-Releasing is documented in [RELEASING.md](RELEASING.md). For v0.3.0, tag the merge commit on `main` (`git tag -a v0.3.0 … && git push origin v0.3.0`), not a pre-merge branch head. Later releases: bump `version` in the manifests listed there, add a `## [x.y.z]` entry to `CHANGELOG.md`, run `scripts/validate.py` (CI checks they all match), merge, then tag the merge commit.
+To cut a new version, bump `version` in `plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` (`metadata.version`), `.cursor-plugin/plugin.json`, `gemini-extension.json`, and `package.json`, add a `## [x.y.z]` entry to `CHANGELOG.md`, and run `scripts/validate.py` (CI checks they all match). Installs always track `main`.
 
 ## Credits
 

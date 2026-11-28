@@ -26,10 +26,9 @@ Usage:
   ./install.sh [options]
   curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- [options]
 
-When you run ./install.sh from a clone, the skills next to the script are used
-unless you pass --ref, which downloads that GitHub ref as a tarball instead.
+When you run ./install.sh from a clone, the skills next to the script are used.
 When the script is piped (curl | bash) and no local skills/ folder is
-available, the installer downloads a GitHub tarball (see --ref and
+available, the installer downloads a GitHub tarball of main (see
 AGENTIC_ENGINEERING_REPO). That needs curl or wget, and tar;
 git is not required.
 
@@ -66,10 +65,11 @@ Options:
   --scope SCOPE     user                            `user` (home directory) or
                                                     `project` (repo-local). 
                                                     --project implies project.
-  --ref REF         unset; when a download is       Install skills from this
-                    required, main                  GitHub branch, tag, or
-                                                    commit (downloaded as a
-                                                    tarball). Also settable with
+  --ref REF         unset; when a download is       Optional. Pin a branch or
+                    required, main                  commit, for example
+                                                    `--ref <branch-or-commit>`
+                                                    (downloaded as a tarball).
+                                                    Also settable with
                                                     AGENTIC_ENGINEERING_REF (the
                                                     flag wins if both are set).
   --list            off                             Print each target and the
@@ -126,7 +126,6 @@ Examples (local clone):
   ./install.sh --project ~/code/my-app --target claude
   ./install.sh --scope project --target cursor --target copilot
   ./install.sh --project --target all
-  ./install.sh --ref v0.3.0 --force
   ./install.sh --list
   ./install.sh --project --list
 
@@ -136,7 +135,6 @@ Examples (curl; flags go after bash -s --):
   curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- --project
   curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- --project ~/code/my-app --target claude
   curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- --scope project --target all
-  curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/v0.3.0/install.sh | bash -s -- --ref v0.3.0 --force
   curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- --list
   curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- --project --list
 HELP
