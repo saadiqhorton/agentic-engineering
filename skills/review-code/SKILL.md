@@ -36,7 +36,8 @@ This is the review half of the on-screen implementation prompt from the source v
    - Check whether the ticket's acceptance criteria are met.
    - Check whether design principles and the design spec were followed (especially on frontend tickets).
    - Run **final checks** using the repo's own commands when they exist: format check, lint (warnings as errors if that is the project norm), and the **full** test suite including tests you just added. Record each command and result in the ledger.
-4. Report what passed, what failed, and what is still unverified. Do not claim format/lint/suite are green unless you actually ran them.
-5. Update the **active** `state.md`: review outcome, failing checks, final-check results, and whether the ticket is actually done or needs another implement pass.
+4. **Fix vs report.** The reviewer may fix **clear, small bugs within the ticket's scope** that its new tests expose. After each such fix, re-run the full suite, and record the fix in the active ledger. Anything larger, unclear, or out of scope: do **not** fix it silently — file a new ticket/issue via the configured backend (`local` / `linear` / `github`), or a phase via `/fix-issues` when that fits.
+5. Report what passed, what failed, what you fixed, and what is still unverified. Do not claim format/lint/suite are green unless you actually ran them.
+6. Update the **active** `state.md`: review outcome, fixes made during review, failing checks, final-check results, and whether the ticket is actually done or needs another implement pass.
 
 If the project has no test runner yet, say so, add the challenging tests you can, and record the gap in the ledger instead of inventing a pass.

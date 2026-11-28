@@ -26,6 +26,12 @@ All notable changes to this project are documented here. The format follows
 - `create-plan`, `implement`, `review-code`, and `adopt-project` resolve the
   active phase ledger; review-code records format/lint/full-suite final checks.
 - README lists eight skills, a short `.agentic/` tree, and post-launch usage.
+- `implement`: if the project is not a git repo or worktrees are unavailable,
+  run sub-agents sequentially in the main tree, say so, and record it in the
+  ledger; suggest `git init` but never run it unasked.
+- `review-code`: reviewer may fix clear, small in-scope bugs that its new tests
+  expose (re-run the full suite; record each fix); larger or out-of-scope finds
+  become new tickets/issues (or a `/fix-issues` phase), not silent fixes.
 
 ## [0.3.0] - 2026-11-28
 

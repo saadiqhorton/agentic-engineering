@@ -42,6 +42,7 @@ After you finish a ticket, tell the user to run `review-code` (or run it only if
 3. Pick the next ticket that is not blocked. Do not start a ticket whose blockers are unfinished. Do not expand the ticket into a horizontal slice or combine frontend and backend.
 4. If requirements are ambiguous, ask the user. Never invent requirements. For bug tickets, honor Observed / Expected / Evidence; do not invent error text.
 5. Use sub-agents and git worktrees wherever they help isolate the ticket's work. If you do not need them for a small, clearly scoped change, say so and proceed.
+   - If the project is **not a git repo**, or worktrees are unavailable, run sub-agents **one at a time in the main working tree** instead of in parallel. Tell the user you are doing that, and record it in the active ledger (for example under the handoff). You may suggest `git init` so worktrees become possible later; **never** run `git init` unless the user asks.
 6. Implement only that ticket, against its acceptance criteria.
 7. Update the **active** `state.md` before you stop: ticket status, what landed, what remains, and a handoff the next agent can use in a new session.
 
