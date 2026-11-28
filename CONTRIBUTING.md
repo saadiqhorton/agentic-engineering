@@ -1,0 +1,26 @@
+# Contributing
+
+## Checks
+
+```bash
+pip install -r requirements-ci.txt
+python scripts/test-validate.py
+python scripts/validate.py
+for d in skills/*/; do agentskills validate "$d"; done
+scripts/sync-skill-assets.sh --check
+scripts/test-install.sh
+# While a branch is not on main yet:
+AE_TEST_REF=<your-branch> scripts/test-install.sh
+shellcheck -S warning install.sh scripts/*.sh
+claude plugin validate .   # needs Claude Code
+```
+
+After editing anything under `assets/`, run `scripts/sync-skill-assets.sh` so each skill's bundled `assets/` stays in sync (CI fails on drift).
+
+## Version bumps
+
+Bump `version` in `plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` (`metadata.version`), `.cursor-plugin/plugin.json`, `gemini-extension.json`, and `package.json`, add a `## [x.y.z]` entry to `CHANGELOG.md`, and run `scripts/validate.py` (CI checks they all match). Installs always track `main`.
+
+## Install / discovery notes
+
+Harness install paths and caveats belong in the README. End-to-end agent behavior is not asserted in CI; `scripts/test-install.sh` and `scripts/validate.py` cover installer paths, manifests, and skill packaging.
