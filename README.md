@@ -87,6 +87,8 @@ Tickets default to `local` (`.agentic/state.md`). Choose `linear` or `github` on
 
 Every harness below has **user-scope** (home directory) and **project-scope** (repo-local) options. Prefer project-scope for shared coding work and commit the skill folders (and `skills-lock.json` if `npx skills` wrote one). Installs track `main`.
 
+Which of these were run against this repo, and which are blocked or documented-only, is in [VERIFICATION.md](VERIFICATION.md).
+
 | Agent | User-scope | Project-scope | Notes |
 | --- | --- | --- | --- |
 | Claude Code | `claude plugin marketplace add saadiqhorton/agentic-engineering` then `claude plugin install agentic-engineering@saadiqhorton-plugins`, or `~/.claude/skills/` | `.claude/skills/` or `--project --target claude` | Invoke `/agentic-engineering:spec-grill`. [plugins](https://code.claude.com/docs/en/plugins) · [skills](https://code.claude.com/docs/en/skills) |
@@ -200,7 +202,7 @@ Each skill bundles the templates it needs under `skills/<name>/assets/`. Canonic
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for validation, asset sync, and release version bumps.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for validation, asset sync, and release version bumps. Harness verification status (verified / blocked / documented-only) is in [VERIFICATION.md](VERIFICATION.md).
 
 ## Credits
 

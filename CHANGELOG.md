@@ -32,6 +32,9 @@ All notable changes to this project are documented here. The format follows
 - `review-code`: reviewer may fix clear, small in-scope bugs that its new tests
   expose (re-run the full suite; record each fix); larger or out-of-scope finds
   become new tickets/issues (or a `/fix-issues` phase), not silent fixes.
+- Restored harness verification (verified / blocked / documented-only) as
+  [VERIFICATION.md](VERIFICATION.md), linked from the README and CONTRIBUTING,
+  so the install table no longer reads as if every agent were equally proven.
 
 ## [0.3.0] - 2026-11-28
 

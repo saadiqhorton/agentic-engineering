@@ -23,4 +23,4 @@ Bump `version` in `plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/m
 
 ## Install / discovery notes
 
-Harness install paths and caveats belong in the README. End-to-end agent behavior is not asserted in CI; `scripts/test-install.sh` and `scripts/validate.py` cover installer paths, manifests, and skill packaging.
+Harness install paths belong in the README. Which agents were verified (and which are blocked or documented-only) lives in [VERIFICATION.md](VERIFICATION.md) — keep that table honest when install or discovery status changes. End-to-end agent behavior is not asserted in CI; `scripts/test-install.sh` and `scripts/validate.py` cover installer paths, manifests, and skill packaging.
