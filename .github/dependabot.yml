@@ -1,0 +1,37 @@
+# Dependabot keeps the pinned CI toolchain fresh without letting it drift.
+#
+# Why pin at all: a floating tag (`actions/checkout@v4`) or an unversioned
+# `pip install`/`npx` means the same commit of this repo can run different
+# third-party code tomorrow. Pinning makes a green run reproducible; Dependabot
+# makes the pins maintainable by proposing each bump as a reviewable PR that CI
+# has already checked.
+#
+# Note: this file only takes effect once it is on the default branch (main).
+version: 2
+updates:
+  # The `uses:` actions in .github/workflows/validate.yml are pinned to commit
+  # SHAs with a `# vX.Y.Z` comment; Dependabot bumps both together.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  # The validator dependencies are pinned in requirements-ci.txt, which CI
+  # installs. Keep the pins there rather than inline in the workflow so
+  # Dependabot can see and update them.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci
+    groups:
+      python-tooling:
+        patterns: ["*"]

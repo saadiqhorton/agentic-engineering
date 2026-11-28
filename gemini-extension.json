@@ -1,0 +1,5 @@
+{
+  "name": "agentic-engineering",
+  "version": "0.3.0",
+  "description": "Reusable research, spec, plan, implement, and review skills for coding projects, including adopting existing repos and optional Linear or GitHub ticket backends. Adapted from Manware's agentic engineering workflow."
+}

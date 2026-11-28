@@ -1,0 +1,26 @@
+{
+  "name": "saadiqhorton-plugins",
+  "owner": {
+    "name": "Saadiq Horton",
+    "url": "https://github.com/saadiqhorton"
+  },
+  "metadata": {
+    "description": "Plugins by Saadiq Horton",
+    "version": "0.3.0"
+  },
+  "plugins": [
+    {
+      "name": "agentic-engineering",
+      "source": "./",
+      "description": "Reusable research, spec, plan, implement, and review skills for coding projects, including adopting existing repos and optional Linear or GitHub ticket backends. Adapted from Manware's agentic engineering workflow.",
+      "category": "development",
+      "keywords": [
+        "agent-skills",
+        "specs",
+        "implementation-plan",
+        "state-ledger",
+        "code-review"
+      ]
+    }
+  ]
+}

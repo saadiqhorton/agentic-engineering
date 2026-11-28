@@ -1,0 +1,25 @@
+{
+  "name": "agentic-engineering",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Reusable research, spec, plan, implement, and review skills for coding projects, including adopting existing repos and optional Linear or GitHub ticket backends. Adapted from Manware's agentic engineering workflow.",
+  "license": "MIT",
+  "homepage": "https://github.com/saadiqhorton/agentic-engineering",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/saadiqhorton/agentic-engineering.git"
+  },
+  "keywords": [
+    "pi-package",
+    "agent-skills",
+    "specs",
+    "implementation-plan",
+    "state-ledger",
+    "code-review"
+  ],
+  "pi": {
+    "skills": [
+      "./skills"
+    ]
+  }
+}

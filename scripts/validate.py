@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Validate the agentic-engineering package. Used locally and in CI.
+
+Checks:
+  * every skills/*/SKILL.md: frontmatter parses, name == folder, name rules, description <= 1024
+  * every assets/... path a SKILL.md mentions exists inside that skill's own folder
+  * bundled skill assets are in sync with ./assets (scripts/sync-skill-assets.sh --check)
+  * all JSON manifests parse; root plugin.json validates against the vendored Agent Plugins schema
+  * Claude marketplace.json and Codex marketplace.json have their required fields
+  * package.json declares the Pi package (pi.skills, pi-package keyword)
+  * every manifest carries the same version as CHANGELOG.md's newest release
+Exit code 1 on any failure.
+"""
+import json, re, subprocess, sys
+from pathlib import Path
+
+import yaml
+from jsonschema import Draft202012Validator
+
+ROOT = Path(__file__).resolve().parent.parent
+errors: list[str] = []
+def err(msg): errors.append(msg); print("FAIL:", msg)
+def ok(msg): print("ok:  ", msg)
+
+def load_json_object(path, label=None):
+    """Parse JSON at path. Returns a dict, or {} after recording a clean FAIL."""
+    name = label or str(path)
+    try:
+        data = json.loads(Path(path).read_text())
+    except Exception as e:
+        err(f"{name}: {e}")
+        return {}
+    if not isinstance(data, dict):
+        err(f"{name}: expected a JSON object, got {type(data).__name__}")
+        return {}
+    return data
+
+def as_obj(value, label):
+    """Return value if it is a dict; otherwise record a clean FAIL and return {}."""
+    if isinstance(value, dict):
+        return value
+    err(f"{label}: expected a JSON/YAML object, got {type(value).__name__}")
+    return {}
+
+MISSING = object()
+def as_list(value, label):
+    """Return value if it is a list; MISSING (key absent) is [] with no error.
+
+    Anything else (including null) records one clean FAIL and returns [], so a
+    caller never iterates a non-list or the characters of a string.
+    """
+    if value is MISSING:
+        return []
+    if isinstance(value, list):
+        return value
+    err(f"{label}: expected a JSON/YAML list, got {type(value).__name__}")
+    return []
+
+def load(p):
+    return load_json_object(ROOT / p, p)
+
+
+
+def main():
+    # ---- skills -----------------------------------------------------------------
+    NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+    skills = sorted((ROOT / "skills").glob("*/SKILL.md"))
+    if not skills: err("no skills found under skills/")
+    for f in skills:
+        errs_before = len(errors)
+        folder = f.parent.name
+        text = f.read_text()
+        m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+        if not m: err(f"{f}: missing YAML frontmatter"); continue
+        try: fm_raw = yaml.safe_load(m.group(1))
+        except yaml.YAMLError as e: err(f"{f}: YAML error: {e}"); continue
+        fm = as_obj(fm_raw, f"{f}: frontmatter")
+        # as_obj already recorded the FAIL for a non-dict; an empty dict is a valid
+        # mapping and must fall through so the missing name/description FAIL below.
+        if not isinstance(fm_raw, dict): continue
+        name, desc = fm.get("name"), fm.get("description")
+        if name != folder: err(f"{f}: name {name!r} != folder {folder!r}")
+        if not isinstance(name, str) or not NAME_RE.match(name) or len(name) > 64: err(f"{f}: invalid name {name!r}")
+        if not isinstance(desc, str) or not desc.strip(): err(f"{f}: description missing")
+        elif len(desc) > 1024: err(f"{f}: description is {len(desc)} chars (max 1024)")
+        comp = fm.get("compatibility")
+        if comp is not None and len(str(comp)) > 500: err(f"{f}: compatibility > 500 chars")
+        extra = set(fm) - {"name","description","license","compatibility","metadata","allowed-tools"}
+        if extra: err(f"{f}: non-standard frontmatter fields {sorted(extra)}")
+        for ref in sorted(set(re.findall(r"`?(assets/[A-Za-z0-9_./-]+[A-Za-z0-9_/])", text))):
+            if not (f.parent / ref.rstrip("/")).exists(): err(f"{f}: references {ref} which is not bundled in skills/{folder}/")
+        if len(errors) == errs_before:
+            ok(f"skills/{folder}/SKILL.md ({len(desc or '')} char description)")
+
+    r = subprocess.run([str(ROOT / "scripts/sync-skill-assets.sh"), "--check"], capture_output=True, text=True)
+    print(r.stdout.strip(), r.stderr.strip())
+    if r.returncode: err("bundled skill assets out of sync")
+
+    # ---- manifests --------------------------------------------------------------
+    plugin = load("plugin.json")
+    claude = load(".claude-plugin/plugin.json")
+    cursor = load(".cursor-plugin/plugin.json")
+    gemini = load("gemini-extension.json")
+    cmkt   = load(".claude-plugin/marketplace.json")
+    xmkt   = load(".agents/plugins/marketplace.json")
+
+    schema = json.loads((ROOT / ".github/schemas/agent-plugins-1.0.0.plugin.schema.json").read_text())
+    for e in sorted(Draft202012Validator(schema).iter_errors(plugin), key=str):
+        err(f"plugin.json: {e.message}")
+    ok("plugin.json checked against Agent Plugins 1.0.0 schema")
+
+    for label, d in [("plugin.json",plugin),(".claude-plugin/plugin.json",claude),(".cursor-plugin/plugin.json",cursor),("gemini-extension.json",gemini)]:
+        if d.get("name") != "agentic-engineering": err(f"{label}: name must be agentic-engineering")
+        if not d.get("version"): err(f"{label}: version missing")
+    for k in ("name","owner","plugins"):
+        if k not in cmkt: err(f".claude-plugin/marketplace.json: missing {k}")
+    owner = as_obj(cmkt.get("owner", {}), ".claude-plugin/marketplace.json owner")
+    if "name" not in owner: err("claude marketplace: owner.name required")
+    for i, p_raw in enumerate(as_list(cmkt.get("plugins", MISSING), ".claude-plugin/marketplace.json plugins")):
+        p = as_obj(p_raw, f".claude-plugin/marketplace.json plugins[{i}]")
+        if not p.get("name") or "source" not in p: err("claude marketplace entry needs name and source")
+    for k in ("name","plugins"):
+        if k not in xmkt: err(f".agents/plugins/marketplace.json: missing {k}")
+    for i, p_raw in enumerate(as_list(xmkt.get("plugins", MISSING), ".agents/plugins/marketplace.json plugins")):
+        p = as_obj(p_raw, f".agents/plugins/marketplace.json plugins[{i}]")
+        for k in ("name","source","policy","category"):
+            if k not in p: err(f"codex marketplace entry missing {k}")
+        policy = as_obj(p.get("policy", {}), f".agents/plugins/marketplace.json plugins[{i}].policy")
+        for k in ("installation","authentication"):
+            if k not in policy: err(f"codex marketplace entry policy.{k} missing")
+        source = as_obj(p.get("source", {}), f".agents/plugins/marketplace.json plugins[{i}].source")
+        if not str(source.get("path", "")).startswith("./"): err("codex marketplace source.path must start with ./")
+
+    # ---- versions ---------------------------------------------------------------
+    cl = (ROOT / "CHANGELOG.md").read_text()
+    m = re.search(r"^## \[(\d+\.\d+\.\d+)\]", cl, re.M)
+    latest = m.group(1) if m else None
+    if not latest: err("CHANGELOG.md has no '## [x.y.z]' heading")
+    pkgjs = load("package.json")
+    if pkgjs.get("name") != "agentic-engineering": err("package.json: name must be agentic-engineering")
+    pi = as_obj(pkgjs.get("pi", {}), "package.json pi")
+    if pi.get("skills") != ["./skills"]: err("package.json: pi.skills must be [\"./skills\"]")
+    if "pi-package" not in pkgjs.get("keywords", []): err("package.json: keywords should include pi-package")
+    ok("package.json pi manifest present")
+    metadata = as_obj(cmkt.get("metadata", {}), ".claude-plugin/marketplace.json metadata")
+    versions = {"plugin.json":plugin.get("version"),".claude-plugin/plugin.json":claude.get("version"),
+                ".cursor-plugin/plugin.json":cursor.get("version"),"gemini-extension.json":gemini.get("version"),
+                ".claude-plugin/marketplace.json metadata":metadata.get("version"),
+                "package.json":pkgjs.get("version"),"CHANGELOG.md":latest}
+    if len(set(versions.values())) != 1: err(f"version mismatch: {versions}")
+    else: ok(f"all versions = {latest}")
+
+    print(f"\n{len(errors)} problem(s)" if errors else "\nall checks passed")
+    sys.exit(1 if errors else 0)
+
+
+if __name__ == "__main__":
+    main()
