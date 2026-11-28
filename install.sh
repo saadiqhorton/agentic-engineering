@@ -345,7 +345,7 @@ github_slug() {
 }
 
 fetch_tarball() {
-  local url="$1" out="$2" code
+  local url="$1" out="$2" code wget_help
   if has curl; then
     # Restrict protocols so -L cannot follow a redirect onto http.
     code="$(curl -sS -L --proto '=https' --proto-redir '=https' --connect-timeout 30 -o "$out" -w '%{http_code}' "$url")" || code="000"
@@ -358,17 +358,27 @@ fetch_tarball() {
     # codeload returns the tarball directly (zero redirects). Refuse redirects so
     # an http downgrade cannot sneak in. GNU wget's --https-only only applies in
     # recursive mode, so it would not protect this single-file fetch.
-    if wget --help 2>&1 | grep -q -- '--max-redirect'; then
-      if ! wget --max-redirect=0 -T 30 -q -O "$out" "$url"; then
-        rm -f "$out"
-        echo "failed to fetch skills from $url. Check --ref / AGENTIC_ENGINEERING_REF and AGENTIC_ENGINEERING_REPO." >&2
-        exit 1
-      fi
-    elif ! wget -T 30 -q -O "$out" "$url"; then
-      rm -f "$out"
-      echo "failed to fetch skills from $url. Check --ref / AGENTIC_ENGINEERING_REF and AGENTIC_ENGINEERING_REPO." >&2
-      exit 1
-    fi
+    #
+    # Capture the help text before matching it: piping `wget --help` into `grep -q`
+    # lets grep exit early, SIGPIPE wget (141) and - under `set -o pipefail` -
+    # silently select the unprotected branch below.
+    wget_help="$(wget --help 2>&1 || true)"
+    case "$wget_help" in
+      *--max-redirect*)
+        if ! wget --max-redirect=0 -T 30 -q -O "$out" "$url"; then
+          rm -f "$out"
+          echo "failed to fetch skills from $url. Check --ref / AGENTIC_ENGINEERING_REF and AGENTIC_ENGINEERING_REPO." >&2
+          exit 1
+        fi
+        ;;
+      *)
+        if ! wget -T 30 -q -O "$out" "$url"; then
+          rm -f "$out"
+          echo "failed to fetch skills from $url. Check --ref / AGENTIC_ENGINEERING_REF and AGENTIC_ENGINEERING_REPO." >&2
+          exit 1
+        fi
+        ;;
+    esac
   else
     echo "curl or wget is required to fetch skills (install one of them, or run ./install.sh from a clone)." >&2
     exit 1

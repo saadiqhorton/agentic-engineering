@@ -42,6 +42,20 @@ def as_obj(value, label):
     err(f"{label}: expected a JSON/YAML object, got {type(value).__name__}")
     return {}
 
+MISSING = object()
+def as_list(value, label):
+    """Return value if it is a list; MISSING (key absent) is [] with no error.
+
+    Anything else (including null) records one clean FAIL and returns [], so a
+    caller never iterates a non-list or the characters of a string.
+    """
+    if value is MISSING:
+        return []
+    if isinstance(value, list):
+        return value
+    err(f"{label}: expected a JSON/YAML list, got {type(value).__name__}")
+    return []
+
 def load(p):
     return load_json_object(ROOT / p, p)
 
@@ -53,6 +67,7 @@ def main():
     skills = sorted((ROOT / "skills").glob("*/SKILL.md"))
     if not skills: err("no skills found under skills/")
     for f in skills:
+        errs_before = len(errors)
         folder = f.parent.name
         text = f.read_text()
         m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
@@ -60,7 +75,9 @@ def main():
         try: fm_raw = yaml.safe_load(m.group(1))
         except yaml.YAMLError as e: err(f"{f}: YAML error: {e}"); continue
         fm = as_obj(fm_raw, f"{f}: frontmatter")
-        if not fm: continue
+        # as_obj already recorded the FAIL for a non-dict; an empty dict is a valid
+        # mapping and must fall through so the missing name/description FAIL below.
+        if not isinstance(fm_raw, dict): continue
         name, desc = fm.get("name"), fm.get("description")
         if name != folder: err(f"{f}: name {name!r} != folder {folder!r}")
         if not isinstance(name, str) or not NAME_RE.match(name) or len(name) > 64: err(f"{f}: invalid name {name!r}")
@@ -72,7 +89,8 @@ def main():
         if extra: err(f"{f}: non-standard frontmatter fields {sorted(extra)}")
         for ref in sorted(set(re.findall(r"`?(assets/[A-Za-z0-9_./-]+[A-Za-z0-9_/])", text))):
             if not (f.parent / ref.rstrip("/")).exists(): err(f"{f}: references {ref} which is not bundled in skills/{folder}/")
-        ok(f"skills/{folder}/SKILL.md ({len(desc or '')} char description)")
+        if len(errors) == errs_before:
+            ok(f"skills/{folder}/SKILL.md ({len(desc or '')} char description)")
 
     r = subprocess.run([str(ROOT / "scripts/sync-skill-assets.sh"), "--check"], capture_output=True, text=True)
     print(r.stdout.strip(), r.stderr.strip())
@@ -98,12 +116,12 @@ def main():
         if k not in cmkt: err(f".claude-plugin/marketplace.json: missing {k}")
     owner = as_obj(cmkt.get("owner", {}), ".claude-plugin/marketplace.json owner")
     if "name" not in owner: err("claude marketplace: owner.name required")
-    for i, p_raw in enumerate(cmkt.get("plugins", [])):
+    for i, p_raw in enumerate(as_list(cmkt.get("plugins", MISSING), ".claude-plugin/marketplace.json plugins")):
         p = as_obj(p_raw, f".claude-plugin/marketplace.json plugins[{i}]")
         if not p.get("name") or "source" not in p: err("claude marketplace entry needs name and source")
     for k in ("name","plugins"):
         if k not in xmkt: err(f".agents/plugins/marketplace.json: missing {k}")
-    for i, p_raw in enumerate(xmkt.get("plugins", [])):
+    for i, p_raw in enumerate(as_list(xmkt.get("plugins", MISSING), ".agents/plugins/marketplace.json plugins")):
         p = as_obj(p_raw, f".agents/plugins/marketplace.json plugins[{i}]")
         for k in ("name","source","policy","category"):
             if k not in p: err(f"codex marketplace entry missing {k}")

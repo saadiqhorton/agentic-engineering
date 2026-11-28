@@ -168,10 +168,24 @@ ok "local clone install works with git, curl, and wget hidden from PATH"
 # defaults to main, so pass AE_TEST_REF=<your pushed branch> before merging.
 TEST_REF="${AE_TEST_REF:-main}"
 export TEST_REF
-if ! PATH="$nogit" bash -c 'cat "$1" | bash -s -- --project "$2" --target claude --target copilot --ref "$3"' _ "$INSTALL" "$tmp/remote" "$TEST_REF"; then
-  fail "git-free remote install of ref '$TEST_REF' failed (set AE_TEST_REF to a ref that exists)"
+set +e
+remote_out="$(PATH="$nogit" bash -c 'cat "$1" | bash -s -- --project "$2" --target claude --target copilot --ref "$3"' _ "$INSTALL" "$tmp/remote" "$TEST_REF" 2>&1)"
+remote_rc=$?
+set -e
+if [ "$remote_rc" -ne 0 ]; then
+  case "$remote_out" in
+    *"failed to fetch skills"*)
+      fail "git-free remote install could not fetch ref '$TEST_REF' (set AE_TEST_REF to a ref that exists): $remote_out"
+      ;;
+    *"skills/ folder not found"*)
+      fail "git-free remote install fetched ref '$TEST_REF' but it has no skills/ directory (pick a ref from this PR or after it merges): $remote_out"
+      ;;
+    *)
+      fail "git-free remote install of ref '$TEST_REF' failed: $remote_out"
+      ;;
+  esac
 fi
-[ -f "$tmp/remote/.claude/skills/spec-grill/SKILL.md" ] || fail "git-free remote install of ref '$TEST_REF' missing claude skill (set AE_TEST_REF to a ref that exists)"
+[ -f "$tmp/remote/.claude/skills/spec-grill/SKILL.md" ] || fail "git-free remote install of ref '$TEST_REF' fetched no claude skill (does '$TEST_REF' contain skills/?)"
 [ -f "$tmp/remote/.github/skills/spec-grill/SKILL.md" ] || fail "git-free remote install missing copilot skill"
 count="$(find "$tmp/remote/.claude/skills" -mindepth 1 -maxdepth 1 -type d | wc -l)"
 [ "$count" -eq 7 ] || fail "git-free remote install has $count skill dirs, expected 7"

@@ -94,6 +94,24 @@ def main():
         validate.errors.clear()
         check("as_obj dict passes through", validate.as_obj({"a": 1}, "x") == {"a": 1} and not validate.errors)
 
+        validate.errors.clear()
+        check("as_list list passes through", validate.as_list([{"a": 1}], "x") == [{"a": 1}] and not validate.errors)
+        validate.errors.clear()
+        check("as_list MISSING is [] with no error", validate.as_list(validate.MISSING, "x") == [] and not validate.errors)
+        validate.errors.clear()
+        lst = validate.as_list("oops", "marketplace plugins")
+        check(
+            "as_list str is one clean FAIL, not per character",
+            lst == [] and len(validate.errors) == 1 and "expected a JSON/YAML list, got str" in validate.errors[0],
+        )
+        validate.errors.clear()
+        check(
+            "as_list int is a clean FAIL",
+            validate.as_list(5, "marketplace plugins") == []
+            and len(validate.errors) == 1
+            and "expected a JSON/YAML list, got int" in validate.errors[0],
+        )
+
     # Subprocess fixtures: nested non-objects must exit 1 with FAIL:, never Traceback.
     pkg = validate.ROOT / "package.json"
     pkg_orig = pkg.read_text()
@@ -121,6 +139,42 @@ def main():
         check("frontmatter sequence mentions frontmatter", "frontmatter" in combined)
     finally:
         skill.write_text(skill_orig)
+
+    # Empty-dict frontmatter is a mapping with no name/description: it must FAIL,
+    # never be skipped as if the file were clean (regression: `if not fm: continue`).
+    impl = validate.ROOT / "skills/implement/SKILL.md"
+    impl_orig = impl.read_text()
+    try:
+        impl.write_text("---\n{}\n---\n\n# broken\n")
+        r = run_validate()
+        combined = (r.stdout or "") + (r.stderr or "")
+        check("empty frontmatter subprocess exits 1", r.returncode == 1)
+        check("empty frontmatter: no Traceback", "Traceback" not in combined)
+        check("empty frontmatter FAILs the name mismatch", "!= folder" in combined)
+        check("empty frontmatter FAILs the missing description", "description missing" in combined)
+        check("empty frontmatter is not reported as ok", "ok:   skills/implement/SKILL.md" not in combined)
+    finally:
+        impl.write_text(impl_orig)
+
+    # A non-list marketplace `plugins` must FAIL once, never crash or iterate chars.
+    mkt = validate.ROOT / ".claude-plugin/marketplace.json"
+    mkt_orig = mkt.read_text()
+    for bad, name in [(5, "plugins=5"), ("oops", 'plugins="oops"')]:
+        try:
+            data = json.loads(mkt_orig)
+            data["plugins"] = bad
+            mkt.write_text(json.dumps(data, indent=2) + "\n")
+            r = run_validate()
+            combined = (r.stdout or "") + (r.stderr or "")
+            check(f"claude marketplace {name} subprocess exits 1", r.returncode == 1)
+            assert_clean_fail(f"claude marketplace {name}", combined)
+            check(f"claude marketplace {name} names the field", "marketplace.json plugins" in combined)
+            check(
+                f"claude marketplace {name} emits exactly one list FAIL",
+                sum("expected a JSON/YAML list" in line for line in combined.splitlines()) == 1,
+            )
+        finally:
+            mkt.write_text(mkt_orig)
 
     print("all validate.py helper tests passed")
 
