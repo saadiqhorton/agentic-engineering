@@ -8,19 +8,24 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 - `fix-issues`: post-launch / regression phase skill. Creates
-  `development-tracker/NN - <short name>/` with a scoped `spec/` delta,
-  phase `state.md`, and `implementation-plan.md`, leaving earlier phases
-  untouched. Tickets carry Observed / Expected / Evidence and require
-  regression tests; then reuse `implement` + `review-code` (format, lint,
-  full suite as final checks). Respects `local` / `linear` / `github` via
-  root `.agentic/config.md`.
-- Shared phase convention docs (`assets/phases.md`, `assets/phase-state.md`)
-  and **Phases** / **Active phase** fields on the root `state.md` template.
+  `.agentic/phases/NN-short-name/` with a scoped `spec/` delta, phase
+  `state.md`, and `implementation-plan.md`, leaving earlier phases untouched.
+  Tickets carry Observed / Expected / Evidence and require regression tests;
+  then reuse `implement` + `review-code` (format, lint, full suite as final
+  checks). Respects `local` / `linear` / `github` via `.agentic/config.md`.
+- Project layout under `.agentic/` (`assets/layout.md`): specs, ledger,
+  implementation plan, phases, and config. Root `AGENTS.md` points at it.
+  **Commit `.agentic/`.**
+- Non-destructive migration from legacy root `spec/` / `state.md` or
+  `development-tracker/` into `.agentic/` (offered by `adopt-project` and
+  noted in other skills).
 
 ### Changed
+- All skills write and read plugin state under `.agentic/` (not repo-root
+  `spec/` / `state.md`, and not `development-tracker/`).
 - `create-plan`, `implement`, `review-code`, and `adopt-project` resolve the
   active phase ledger; review-code records format/lint/full-suite final checks.
-- README lists eight skills and a short post-launch usage path.
+- README lists eight skills, a short `.agentic/` tree, and post-launch usage.
 
 ## [0.3.0] - 2026-11-28
 

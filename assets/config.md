@@ -19,9 +19,9 @@ This is the source of truth for where tickets live in this repo. `spec-grill` or
 
 Valid `tickets` values:
 
-- `local` — Manware's `state.md` ledger is the source of truth (default).
-- `linear` — tickets live in Linear; `state.md` is a thin index of issue IDs. Requires the Linear MCP to be connected, or skills degrade to `local` and say so.
-- `github` — tickets live in GitHub Issues; `state.md` is a thin index of issue numbers. Requires the `gh` CLI to be authenticated, or skills degrade to `local` and say so.
+- `local` — the active `.agentic/` ledger (`state.md`) is the source of truth (default).
+- `linear` — tickets live in Linear; the active `state.md` is a thin index of issue IDs. Requires the Linear MCP to be connected, or skills degrade to `local` and say so.
+- `github` — tickets live in GitHub Issues; the active `state.md` is a thin index of issue numbers. Requires the `gh` CLI to be authenticated, or skills degrade to `local` and say so.
 
 Fill `linear.team` (required for create), and optionally `linear.project`, `linear.labels`, and `linear.status` names as they appear in the workspace. Fill `github.repo` as `owner/repo` if it is not the `origin` remote.
 

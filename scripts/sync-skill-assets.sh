@@ -14,20 +14,20 @@ MODE="write"
 # Skills that bundle templates, mapping skill -> items under assets/ that its
 # SKILL.md reads. A case statement (not an associative array) keeps this running
 # on Bash 3.2, which is what macOS ships; install.sh targets the same baseline.
-SKILLS="adopt-project spec-grill create-plan implement review-code ticket-sync fix-issues"
-# Skills that read no bundled templates.
-NO_ASSETS="design-principles"
+SKILLS="adopt-project spec-grill create-plan implement review-code ticket-sync fix-issues design-principles"
+NO_ASSETS=""
 
 needs() {
   case "$1" in
-    adopt-project) echo "AGENTS.md adopt-section.md state.md ticket.md config.md ticket-backends.md phases.md" ;;
-    spec-grill)    echo "AGENTS.md spec config.md ticket-backends.md" ;;
-    create-plan)   echo "state.md ticket.md config.md ticket-backends.md phases.md" ;;
-    implement)     echo "config.md ticket-backends.md phases.md" ;;
-    review-code)   echo "config.md ticket-backends.md phases.md" ;;
-    ticket-sync)   echo "state.md config.md ticket-backends.md" ;;
-    fix-issues)    echo "phases.md phase-state.md state.md ticket.md config.md ticket-backends.md" ;;
-    *)             echo "" ;;
+    adopt-project)     echo "layout.md phases.md AGENTS.md adopt-section.md state.md ticket.md config.md ticket-backends.md" ;;
+    spec-grill)        echo "layout.md AGENTS.md spec config.md ticket-backends.md" ;;
+    create-plan)       echo "layout.md phases.md state.md ticket.md config.md ticket-backends.md" ;;
+    implement)         echo "layout.md phases.md config.md ticket-backends.md" ;;
+    review-code)       echo "layout.md phases.md config.md ticket-backends.md" ;;
+    ticket-sync)       echo "layout.md state.md config.md ticket-backends.md" ;;
+    fix-issues)        echo "layout.md phases.md phase-state.md state.md ticket.md config.md ticket-backends.md" ;;
+    design-principles) echo "layout.md" ;;
+    *)                 echo "" ;;
   esac
 }
 

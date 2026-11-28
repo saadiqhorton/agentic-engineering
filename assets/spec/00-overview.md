@@ -19,11 +19,11 @@ Out of scope, platforms, budget, and any hard limits the user approved.
 
 ## Pointers
 
-- Data and sync: `spec/01-data-and-sync.md`
-- Agent and tools: `spec/02-agent-and-tools.md`
-- Memory and context: `spec/03-memory-and-context.md`
-- Commands and skills: `spec/04-commands-and-skills.md`
-- Specific feature area: `spec/05-review-video.md`
-- UI design: `spec/06-ui-design.md`
-- Architecture: `spec/07-architecture.md`
-- Milestones: `spec/08-milestones.md`
+- Data and sync: `.agentic/spec/01-data-and-sync.md`
+- Agent and tools: `.agentic/spec/02-agent-and-tools.md`
+- Memory and context: `.agentic/spec/03-memory-and-context.md`
+- Commands and skills: `.agentic/spec/04-commands-and-skills.md`
+- Specific feature area: `.agentic/spec/05-review-video.md`
+- UI design: `.agentic/spec/06-ui-design.md`
+- Architecture: `.agentic/spec/07-architecture.md`
+- Milestones: `.agentic/spec/08-milestones.md`

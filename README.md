@@ -22,17 +22,31 @@ Alternatives: [`npx skills add saadiqhorton/agentic-engineering`](https://github
 
 ## What you get
 
-Eight skills that keep state in files (`spec/`, `AGENTS.md`, `state.md`), not in the chat. Later fix passes use `development-tracker/NN - …/` phase folders so earlier work stays untouched.
+Eight skills. Plugin-managed project state lives under **`.agentic/`** (commit it). Root **`AGENTS.md`** stays at the repo root so harnesses find it.
+
+```text
+AGENTS.md
+.agentic/
+  config.md                 # local | linear | github
+  state.md                  # ledger + Active phase
+  spec/                     # product specs
+  implementation-plan.md    # optional
+  phases/
+    02-post-launch-fixes/   # later passes (NN-kebab-slug, no spaces)
+      spec/
+      state.md
+      implementation-plan.md
+```
 
 | Skill | Role |
 | --- | --- |
-| `spec-grill` | New idea → interview, then `spec/` + `AGENTS.md` |
-| `adopt-project` | Existing repo → observed specs, baseline `state.md`, safe docs merge |
-| `design-principles` | Reference images / UI → `spec/06-ui-design.md` |
-| `create-plan` | Plan + vertical-slice tickets (explicit invoke) |
+| `spec-grill` | New idea → interview, then `.agentic/spec/` + root `AGENTS.md` |
+| `adopt-project` | Existing repo → `.agentic/` baseline; offers migration from legacy layouts |
+| `design-principles` | Reference images / UI → `.agentic/spec/06-ui-design.md` |
+| `create-plan` | Plan + vertical-slice tickets in `.agentic/` (explicit invoke) |
 | `implement` | Next unblocked ticket in the **Active phase** (explicit invoke) |
 | `review-code` | Fresh tests (incl. regressions), then format / lint / full suite |
-| `fix-issues` | Observed bugs → new `development-tracker/` phase with scoped spec + tickets |
+| `fix-issues` | Observed bugs → new `.agentic/phases/NN-slug/` phase |
 | `ticket-sync` | Move tickets between `local`, `linear`, and `github` |
 
 Adapted from Manware's [11-minute agentic coding video](https://www.youtube.com/watch?v=ClenBA8FvVs). Skill bodies follow what the video said and showed; file bodies and the exact post-launch fix prompt the camera never captured are not invented as his.
@@ -59,15 +73,15 @@ How you invoke a skill depends on the agent (`/name`, `/agentic-engineering:name
 /implement
 ```
 
-**After launch / observed bugs** — new phase folder, same loop:
+**After launch / observed bugs** — new phase folder under `.agentic/phases/`, same loop:
 
 ```text
-/fix-issues         # development-tracker/NN - Post-launch fixes/
+/fix-issues         # .agentic/phases/02-post-launch-fixes/
 /implement           # fresh session (Active phase ledger)
 /review-code         # regressions + format/lint/full suite
 ```
 
-Tickets default to `local` (`state.md`). Choose `linear` or `github` once in `.agentic/config.md` (see [`assets/ticket-backends.md`](assets/ticket-backends.md)).
+Tickets default to `local` (`.agentic/state.md`). Choose `linear` or `github` once in `.agentic/config.md` (see [`assets/ticket-backends.md`](assets/ticket-backends.md)).
 
 ## Per-agent install
 

@@ -1,6 +1,6 @@
 # 08 — Milestones
 
-Fill this during the spec-grill interview. Detailed tickets belong in `state.md` after `create-plan`, not here as a full backlog.
+Fill this during the spec-grill interview. Detailed tickets belong in `.agentic/state.md` after `create-plan`, not here as a full backlog.
 
 ## v1
 

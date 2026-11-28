@@ -23,7 +23,7 @@ Tickets that must be completed before this one can start:
 
 ## Layer
 
-Frontend or backend, not both. If this is frontend, the agent must use the reference images and `spec/06-ui-design.md`.
+Frontend or backend, not both. If this is frontend, the agent must use the reference images and `.agentic/spec/06-ui-design.md` (unless the ticket names another design file).
 
 -
 
