@@ -19,14 +19,15 @@ NO_ASSETS=""
 
 needs() {
   case "$1" in
-    adopt-project)     echo "layout.md phases.md AGENTS.md adopt-section.md state.md ticket.md config.md ticket-backends.md" ;;
-    spec-grill)        echo "layout.md AGENTS.md spec config.md ticket-backends.md" ;;
-    create-plan)       echo "layout.md phases.md state.md ticket.md config.md ticket-backends.md" ;;
-    implement)         echo "layout.md phases.md config.md ticket-backends.md" ;;
-    review-code)       echo "layout.md phases.md config.md ticket-backends.md" ;;
-    ticket-sync)       echo "layout.md state.md config.md ticket-backends.md" ;;
+    # phase-state.md: layout.md migration creates it when a legacy phase has no ledger
+    adopt-project)     echo "layout.md phases.md phase-state.md AGENTS.md adopt-section.md state.md ticket.md config.md ticket-backends.md" ;;
+    spec-grill)        echo "layout.md phase-state.md AGENTS.md spec config.md ticket-backends.md" ;;
+    create-plan)       echo "layout.md phases.md phase-state.md state.md ticket.md config.md ticket-backends.md" ;;
+    implement)         echo "layout.md phases.md phase-state.md config.md ticket-backends.md" ;;
+    review-code)       echo "layout.md phases.md phase-state.md config.md ticket-backends.md" ;;
+    ticket-sync)       echo "layout.md phase-state.md state.md config.md ticket-backends.md" ;;
     fix-issues)        echo "layout.md phases.md phase-state.md state.md ticket.md config.md ticket-backends.md" ;;
-    design-principles) echo "layout.md" ;;
+    design-principles) echo "layout.md phase-state.md" ;;
     *)                 echo "" ;;
   esac
 }
