@@ -126,7 +126,7 @@ Examples (local clone):
   ./install.sh --project ~/code/my-app --target claude
   ./install.sh --scope project --target cursor --target copilot
   ./install.sh --project --target all
-  ./install.sh --ref publish-v0.3.0 --force
+  ./install.sh --ref v0.3.0 --force
   ./install.sh --list
   ./install.sh --project --list
 
@@ -136,7 +136,7 @@ Examples (curl; flags go after bash -s --):
   curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- --project
   curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- --project ~/code/my-app --target claude
   curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- --scope project --target all
-  curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/publish-v0.3.0/install.sh | bash -s -- --ref publish-v0.3.0 --force
+  curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/v0.3.0/install.sh | bash -s -- --ref v0.3.0 --force
   curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- --list
   curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- --project --list
 HELP
@@ -345,14 +345,22 @@ github_slug() {
 fetch_tarball() {
   local url="$1" out="$2" code
   if has curl; then
-    code="$(curl -sS -L --connect-timeout 30 -o "$out" -w '%{http_code}' "$url")" || code="000"
+    # Restrict protocols so -L cannot follow a redirect onto http.
+    code="$(curl -sS -L --proto '=https' --proto-redir '=https' --connect-timeout 30 -o "$out" -w '%{http_code}' "$url")" || code="000"
     if [ "$code" != "200" ]; then
       rm -f "$out"
       echo "failed to fetch skills from $url (HTTP $code). Check --ref / AGENTIC_ENGINEERING_REF and AGENTIC_ENGINEERING_REPO." >&2
       exit 1
     fi
   elif has wget; then
-    if ! wget -q -O "$out" "$url"; then
+    # GNU wget supports --https-only; other wget builds may not.
+    if wget --help 2>&1 | grep -q -- '--https-only'; then
+      if ! wget --https-only -q -O "$out" "$url"; then
+        rm -f "$out"
+        echo "failed to fetch skills from $url. Check --ref / AGENTIC_ENGINEERING_REF and AGENTIC_ENGINEERING_REPO." >&2
+        exit 1
+      fi
+    elif ! wget -q -O "$out" "$url"; then
       rm -f "$out"
       echo "failed to fetch skills from $url. Check --ref / AGENTIC_ENGINEERING_REF and AGENTIC_ENGINEERING_REPO." >&2
       exit 1

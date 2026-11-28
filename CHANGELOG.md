@@ -6,7 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [0.3.0] - 2026-11-28
 
-First public release.
+First public release. The `v0.3.0` git tag is created at the merge commit onto
+`main`, not on a pre-merge branch head; see [RELEASING.md](RELEASING.md).
 
 ### Added
 - Skills: `spec-grill`, `design-principles`, `create-plan`, `implement`, `review-code`
@@ -35,6 +36,16 @@ First public release.
   project-scope path tests (`scripts/test-install.sh`).
 
 ### Fixed
+- Install and Pi examples pin the `v0.3.0` tag (`--ref v0.3.0`, `@v0.3.0`) instead
+  of the throwaway `publish-v0.3.0` branch, which would 404 after the branch is
+  deleted.
+- `install.sh` tarball downloads use `curl --proto '=https' --proto-redir '=https'`
+  (and `wget --https-only` when that flag is supported) so a redirect cannot
+  downgrade to http.
+- `scripts/validate.py` reports a clean FAIL when a manifest is valid JSON but
+  not an object, instead of raising `AttributeError`.
+- `adopt-project` includes `.agentic/config.md` (created or updated in step 3b)
+  in the adoption commit list so the chosen ticket backend is tracked.
 - `install.sh` downloads a GitHub tarball with `curl` (or `wget`) and `tar` when
   piped or when `--ref` is set, instead of running `git clone`. `git` is not
   required. `AGENTIC_ENGINEERING_REPO` accepts a GitHub `https` URL or `owner/repo`.

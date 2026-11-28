@@ -122,7 +122,7 @@ If `tickets` is `linear` or `github` and the user already has remaining work to 
 
 ### 7. Commit the docs separately
 
-If this is a git repo, commit only the files this skill added or merged (`spec/`, `state.md`, and any `AGENTS.md` / `CLAUDE.md` edits). Do not include unrelated user changes. Use a message such as `docs: adopt agentic-engineering workflow`. Do not push unless the user asks.
+If this is a git repo, commit only the files this skill added or merged (`spec/`, `state.md`, `.agentic/config.md` if this skill created or updated it in step 3b, and any `AGENTS.md` / `CLAUDE.md` edits). Do not include unrelated user changes. Use a message such as `docs: adopt agentic-engineering workflow`. Do not push unless the user asks.
 
 ## Afterward
 

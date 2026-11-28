@@ -22,83 +22,104 @@ errors: list[str] = []
 def err(msg): errors.append(msg); print("FAIL:", msg)
 def ok(msg): print("ok:  ", msg)
 
-# ---- skills -----------------------------------------------------------------
-NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-skills = sorted((ROOT / "skills").glob("*/SKILL.md"))
-if not skills: err("no skills found under skills/")
-for f in skills:
-    folder = f.parent.name
-    text = f.read_text()
-    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
-    if not m: err(f"{f}: missing YAML frontmatter"); continue
-    try: fm = yaml.safe_load(m.group(1))
-    except yaml.YAMLError as e: err(f"{f}: YAML error: {e}"); continue
-    name, desc = fm.get("name"), fm.get("description")
-    if name != folder: err(f"{f}: name {name!r} != folder {folder!r}")
-    if not isinstance(name, str) or not NAME_RE.match(name) or len(name) > 64: err(f"{f}: invalid name {name!r}")
-    if not isinstance(desc, str) or not desc.strip(): err(f"{f}: description missing")
-    elif len(desc) > 1024: err(f"{f}: description is {len(desc)} chars (max 1024)")
-    comp = fm.get("compatibility")
-    if comp is not None and len(str(comp)) > 500: err(f"{f}: compatibility > 500 chars")
-    extra = set(fm) - {"name","description","license","compatibility","metadata","allowed-tools"}
-    if extra: err(f"{f}: non-standard frontmatter fields {sorted(extra)}")
-    for ref in sorted(set(re.findall(r"`?(assets/[A-Za-z0-9_./-]+[A-Za-z0-9_/])", text))):
-        if not (f.parent / ref.rstrip("/")).exists(): err(f"{f}: references {ref} which is not bundled in skills/{folder}/")
-    ok(f"skills/{folder}/SKILL.md ({len(desc or '')} char description)")
+def load_json_object(path, label=None):
+    """Parse JSON at path. Returns a dict, or {} after recording a clean FAIL."""
+    name = label or str(path)
+    try:
+        data = json.loads(Path(path).read_text())
+    except Exception as e:
+        err(f"{name}: {e}")
+        return {}
+    if not isinstance(data, dict):
+        err(f"{name}: expected a JSON object, got {type(data).__name__}")
+        return {}
+    return data
 
-r = subprocess.run([str(ROOT / "scripts/sync-skill-assets.sh"), "--check"], capture_output=True, text=True)
-print(r.stdout.strip(), r.stderr.strip())
-if r.returncode: err("bundled skill assets out of sync")
-
-# ---- manifests --------------------------------------------------------------
 def load(p):
-    try: return json.loads((ROOT / p).read_text())
-    except Exception as e: err(f"{p}: {e}"); return {}
-plugin = load("plugin.json")
-claude = load(".claude-plugin/plugin.json")
-cursor = load(".cursor-plugin/plugin.json")
-gemini = load("gemini-extension.json")
-cmkt   = load(".claude-plugin/marketplace.json")
-xmkt   = load(".agents/plugins/marketplace.json")
+    return load_json_object(ROOT / p, p)
 
-schema = json.loads((ROOT / ".github/schemas/agent-plugins-1.0.0.plugin.schema.json").read_text())
-for e in sorted(Draft202012Validator(schema).iter_errors(plugin), key=str):
-    err(f"plugin.json: {e.message}")
-ok("plugin.json checked against Agent Plugins 1.0.0 schema")
 
-for label, d in [("plugin.json",plugin),(".claude-plugin/plugin.json",claude),(".cursor-plugin/plugin.json",cursor),("gemini-extension.json",gemini)]:
-    if d.get("name") != "agentic-engineering": err(f"{label}: name must be agentic-engineering")
-    if not d.get("version"): err(f"{label}: version missing")
-for k in ("name","owner","plugins"):
-    if k not in cmkt: err(f".claude-plugin/marketplace.json: missing {k}")
-if "name" not in cmkt.get("owner", {}): err("claude marketplace: owner.name required")
-for p in cmkt.get("plugins", []):
-    if not p.get("name") or "source" not in p: err("claude marketplace entry needs name and source")
-for k in ("name","plugins"):
-    if k not in xmkt: err(f".agents/plugins/marketplace.json: missing {k}")
-for p in xmkt.get("plugins", []):
-    for k in ("name","source","policy","category"):
-        if k not in p: err(f"codex marketplace entry missing {k}")
-    for k in ("installation","authentication"):
-        if k not in p.get("policy", {}): err(f"codex marketplace entry policy.{k} missing")
-    if not str(p.get("source", {}).get("path", "")).startswith("./"): err("codex marketplace source.path must start with ./")
 
-# ---- versions ---------------------------------------------------------------
-cl = (ROOT / "CHANGELOG.md").read_text()
-m = re.search(r"^## \[(\d+\.\d+\.\d+)\]", cl, re.M)
-latest = m.group(1) if m else None
-if not latest: err("CHANGELOG.md has no '## [x.y.z]' heading")
-pkgjs = load("package.json")
-if pkgjs.get("name") != "agentic-engineering": err("package.json: name must be agentic-engineering")
-if pkgjs.get("pi", {}).get("skills") != ["./skills"]: err("package.json: pi.skills must be [\"./skills\"]")
-if "pi-package" not in pkgjs.get("keywords", []): err("package.json: keywords should include pi-package")
-ok("package.json pi manifest present")
-versions = {"plugin.json":plugin.get("version"),".claude-plugin/plugin.json":claude.get("version"),
-            ".cursor-plugin/plugin.json":cursor.get("version"),"gemini-extension.json":gemini.get("version"),
-            ".claude-plugin/marketplace.json metadata":cmkt.get("metadata",{}).get("version"),
-            "package.json":pkgjs.get("version"),"CHANGELOG.md":latest}
-if len(set(versions.values())) != 1: err(f"version mismatch: {versions}")
-else: ok(f"all versions = {latest}")
 
-print(f"\n{len(errors)} problem(s)" if errors else "\nall checks passed")
-sys.exit(1 if errors else 0)
+def main():
+    # ---- skills -----------------------------------------------------------------
+    NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+    skills = sorted((ROOT / "skills").glob("*/SKILL.md"))
+    if not skills: err("no skills found under skills/")
+    for f in skills:
+        folder = f.parent.name
+        text = f.read_text()
+        m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+        if not m: err(f"{f}: missing YAML frontmatter"); continue
+        try: fm = yaml.safe_load(m.group(1))
+        except yaml.YAMLError as e: err(f"{f}: YAML error: {e}"); continue
+        name, desc = fm.get("name"), fm.get("description")
+        if name != folder: err(f"{f}: name {name!r} != folder {folder!r}")
+        if not isinstance(name, str) or not NAME_RE.match(name) or len(name) > 64: err(f"{f}: invalid name {name!r}")
+        if not isinstance(desc, str) or not desc.strip(): err(f"{f}: description missing")
+        elif len(desc) > 1024: err(f"{f}: description is {len(desc)} chars (max 1024)")
+        comp = fm.get("compatibility")
+        if comp is not None and len(str(comp)) > 500: err(f"{f}: compatibility > 500 chars")
+        extra = set(fm) - {"name","description","license","compatibility","metadata","allowed-tools"}
+        if extra: err(f"{f}: non-standard frontmatter fields {sorted(extra)}")
+        for ref in sorted(set(re.findall(r"`?(assets/[A-Za-z0-9_./-]+[A-Za-z0-9_/])", text))):
+            if not (f.parent / ref.rstrip("/")).exists(): err(f"{f}: references {ref} which is not bundled in skills/{folder}/")
+        ok(f"skills/{folder}/SKILL.md ({len(desc or '')} char description)")
+
+    r = subprocess.run([str(ROOT / "scripts/sync-skill-assets.sh"), "--check"], capture_output=True, text=True)
+    print(r.stdout.strip(), r.stderr.strip())
+    if r.returncode: err("bundled skill assets out of sync")
+
+    # ---- manifests --------------------------------------------------------------
+    plugin = load("plugin.json")
+    claude = load(".claude-plugin/plugin.json")
+    cursor = load(".cursor-plugin/plugin.json")
+    gemini = load("gemini-extension.json")
+    cmkt   = load(".claude-plugin/marketplace.json")
+    xmkt   = load(".agents/plugins/marketplace.json")
+
+    schema = json.loads((ROOT / ".github/schemas/agent-plugins-1.0.0.plugin.schema.json").read_text())
+    for e in sorted(Draft202012Validator(schema).iter_errors(plugin), key=str):
+        err(f"plugin.json: {e.message}")
+    ok("plugin.json checked against Agent Plugins 1.0.0 schema")
+
+    for label, d in [("plugin.json",plugin),(".claude-plugin/plugin.json",claude),(".cursor-plugin/plugin.json",cursor),("gemini-extension.json",gemini)]:
+        if d.get("name") != "agentic-engineering": err(f"{label}: name must be agentic-engineering")
+        if not d.get("version"): err(f"{label}: version missing")
+    for k in ("name","owner","plugins"):
+        if k not in cmkt: err(f".claude-plugin/marketplace.json: missing {k}")
+    if "name" not in cmkt.get("owner", {}): err("claude marketplace: owner.name required")
+    for p in cmkt.get("plugins", []):
+        if not p.get("name") or "source" not in p: err("claude marketplace entry needs name and source")
+    for k in ("name","plugins"):
+        if k not in xmkt: err(f".agents/plugins/marketplace.json: missing {k}")
+    for p in xmkt.get("plugins", []):
+        for k in ("name","source","policy","category"):
+            if k not in p: err(f"codex marketplace entry missing {k}")
+        for k in ("installation","authentication"):
+            if k not in p.get("policy", {}): err(f"codex marketplace entry policy.{k} missing")
+        if not str(p.get("source", {}).get("path", "")).startswith("./"): err("codex marketplace source.path must start with ./")
+
+    # ---- versions ---------------------------------------------------------------
+    cl = (ROOT / "CHANGELOG.md").read_text()
+    m = re.search(r"^## \[(\d+\.\d+\.\d+)\]", cl, re.M)
+    latest = m.group(1) if m else None
+    if not latest: err("CHANGELOG.md has no '## [x.y.z]' heading")
+    pkgjs = load("package.json")
+    if pkgjs.get("name") != "agentic-engineering": err("package.json: name must be agentic-engineering")
+    if pkgjs.get("pi", {}).get("skills") != ["./skills"]: err("package.json: pi.skills must be [\"./skills\"]")
+    if "pi-package" not in pkgjs.get("keywords", []): err("package.json: keywords should include pi-package")
+    ok("package.json pi manifest present")
+    versions = {"plugin.json":plugin.get("version"),".claude-plugin/plugin.json":claude.get("version"),
+                ".cursor-plugin/plugin.json":cursor.get("version"),"gemini-extension.json":gemini.get("version"),
+                ".claude-plugin/marketplace.json metadata":cmkt.get("metadata",{}).get("version"),
+                "package.json":pkgjs.get("version"),"CHANGELOG.md":latest}
+    if len(set(versions.values())) != 1: err(f"version mismatch: {versions}")
+    else: ok(f"all versions = {latest}")
+
+    print(f"\n{len(errors)} problem(s)" if errors else "\nall checks passed")
+    sys.exit(1 if errors else 0)
+
+
+if __name__ == "__main__":
+    main()
