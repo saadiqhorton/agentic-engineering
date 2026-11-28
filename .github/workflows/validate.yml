@@ -1,0 +1,37 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  skills-and-manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install validators
+        run: pip install skills-ref jsonschema pyyaml
+      - name: Validate skills, manifests, versions, bundled assets
+        run: python scripts/validate.py
+      - name: Validate each skill with the Agent Skills reference validator
+        run: |
+          for d in skills/*/; do agentskills validate "$d"; done
+      - name: install.sh dry run
+        run: ./install.sh --dry-run --target agents --target claude --target cline --target kiro
+
+  claude-plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: claude plugin validate
+        run: npx --yes @anthropic-ai/claude-code plugin validate .

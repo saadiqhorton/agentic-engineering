@@ -1,0 +1,20 @@
+{
+  "name": "saadiqhorton-plugins",
+  "interface": {
+    "displayName": "Saadiq Horton Plugins"
+  },
+  "plugins": [
+    {
+      "name": "agentic-engineering",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

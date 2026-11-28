@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "agentic-engineering",
+  "version": "0.3.0",
+  "description": "Reusable research, spec, plan, implement, and review skills for coding projects, including adopting existing repos and optional Linear or GitHub ticket backends. Adapted from Manware's agentic engineering workflow.",
+  "author": {
+    "name": "Saadiq Horton",
+    "url": "https://github.com/saadiqhorton"
+  },
+  "homepage": "https://github.com/saadiqhorton/agentic-engineering",
+  "repository": "https://github.com/saadiqhorton/agentic-engineering",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "specs",
+    "implementation-plan",
+    "state-ledger",
+    "code-review"
+  ]
+}

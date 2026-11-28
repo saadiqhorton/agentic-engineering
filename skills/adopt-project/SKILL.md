@@ -1,0 +1,138 @@
+---
+name: adopt-project
+description: Adopt an already-started (brownfield) repo into this workflow without overwriting existing files. Inventory the codebase, reverse-engineer short observed-vs-intended specs, merge conventions into AGENTS.md or CLAUDE.md, write a state.md baseline, interview only on gaps, and commit the docs on a branch. Use when the project already has code, docs, or conventions and does not yet use this system, or when state.md is missing in an existing repo.
+---
+
+# Adopt an existing project
+
+Bring a repo that was not started with this workflow onto the research → implement → test loop. Do not pretend the project is greenfield. Do not overwrite work the user already has.
+
+## Guardrails
+
+- Never overwrite an existing file. Create a file only when it is absent. If a file already exists, merge by appending or replacing a single clearly marked block (see Idempotency). If a merge would drop user content, stop and ask.
+- Do not replace the repo's style, commands, or layout with the bundled templates. The repo wins. Templates in this skill's bundled `assets/` are a fallback when a file does not exist yet.
+- Do not invent requirements. Label every claim **Observed** (from the repo) or **Intended (ask user)**.
+- Do not write the full `spec/00`–`08` set unless the codebase actually supports that many files. Prefer a short tree.
+- Do not start implementation tickets in this skill. After the docs are in place, recommend a baseline test run (`review-code`) before any new `implement` work.
+- If `state.md` and an adopted `spec/` already look complete, say so, refresh only stale observed facts, and exit. It is safe to rerun this skill.
+- If `.agentic/config.md` already exists, keep it. Only change the ticket backend when the user asks (or send them to `/ticket-sync`).
+
+## Idempotency
+
+Use this exact pair of markers for any block this skill owns:
+
+```html
+<!-- agentic-engineering:start -->
+<!-- agentic-engineering:end -->
+```
+
+- If the markers are already present, replace only the text between them. Leave everything outside the markers untouched.
+- If the file exists but has no markers, append the marked block at the end. Do not rewrite the user's earlier sections.
+- If you already added the block on a previous run, do not append a second copy.
+- Inside the block, start with a heading such as `## Agentic engineering (adopted)` so the section stays visible in previewers that hide comments.
+
+A ready-made block lives in this skill's bundled `assets/adopt-section.md`.
+
+## Procedure
+
+### 1. Branch
+
+If this is a git repo:
+
+1. Check `git status`. If the working tree is dirty, do not discard or stash the user's changes silently. Either commit only your new doc files later, or ask before touching other files.
+2. Create and switch to a branch named `docs/adopt-agentic-engineering` from the current branch, unless you are already on that branch.
+3. If this is not a git repo, continue with the file work and say that there is no branch to commit.
+
+### 2. Inventory (detect what already exists)
+
+Record a short inventory in your notes, then in `state.md`. Look for, at least:
+
+- Docs: `README*`, `docs/`, ADRs (`docs/adr`, `adr/`, `decisions/`, files matching `*ADR*`)
+- Agent guidance: `AGENTS.md`, `AGENTS.override.md`, `CLAUDE.md`, `.cursor/rules/`, `.cursorrules`, `.cursor/rules/*`, `.github/copilot-instructions.md`, `COPILOT.md`, `.github/instructions/`
+- Tracking: `TODO.md`, `ROADMAP.md`, `ISSUES.md`, issue trackers if a `gh`/`glab` command already works (skip if it would need a new login)
+- Package manifests and lockfiles: `package.json`, `pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, `package-lock.json`, `pyproject.toml`, `requirements.txt`, `Pipfile`, `Cargo.toml`, `go.mod`, `Gemfile`, `composer.json`, `pom.xml`, `build.gradle*`, `mix.exs`, `deno.json`, and similar
+- Tests: `test/`, `tests/`, `__tests__/`, `spec/`, `*_test.*`, `*.test.*`, `*.spec.*`, and config such as `jest.config.*`, `vitest.config.*`, `pytest.ini`, `phpunit.xml`
+- CI: `.github/workflows/`, `.gitlab-ci.yml`, `.circleci/`, `Jenkinsfile`, `azure-pipelines.yml`, `Makefile`
+- Scripts and commands in manifests (test, lint, build, start, dev)
+- Git: current branch, default branch, recent commits, other local branches
+- Open `TODO` / `FIXME` / `XXX` / `HACK` / `BUG` comments in source (search; do not "fix" them here)
+
+Also note the apparent stack, app entrypoints, and whether there is a UI (CSS, design tokens, components, templates).
+
+### 3. Interview only on gaps and intent
+
+Reuse the spec-grill style, but only for what you cannot observe:
+
+- Numbered questions.
+- Recommend an answer to each question (best guess from the repo, clearly marked as a recommendation).
+- Wait for the user before treating a recommendation as approved.
+
+Typical gaps: what they want next, whether inferred test/lint/build/run commands are right, intended architecture that is not in the code yet, known bugs not visible in comments, platforms that matter, and anything in the README that contradicts the code.
+
+Do not re-ask things the repo already answers.
+
+### 3b. Choose the ticket backend (once)
+
+Ask once, with a recommended answer, where tickets should live: `local` (recommended unless they already use Linear or GitHub Issues for this repo), `linear`, or `github`. If they pick `linear`, collect team, optional project, labels, and status names (`Todo`, `In Progress`, `Done` unless their workspace uses others). If they pick `github`, confirm the `owner/repo`.
+
+Write `.agentic/config.md` from this skill's bundled `assets/config.md` only if the file does not already exist, or if the user asked to change it. Read `assets/ticket-backends.md`. If they want Linear but the MCP is not connected, say so, write the Linear details they gave, and use `local` for this run's ticket writing unless they want to stop.
+
+
+### 4. Write a short `spec/` tree from the code
+
+Create `spec/` if it is missing. Add only the files you have enough material for. A common brownfield set is:
+
+- `spec/00-overview.md` — what the system is (observed), plus intended goals the user approved
+- `spec/07-architecture.md` — stack, modules, boundaries, how to test/lint/build/run
+- Other numbered files (`01` data, `02` tools, `03` memory, `04` commands, `05` a specific feature area, `06` UI, `08` milestones) only when that concern actually exists in the repo or the user confirmed it
+
+Do not force all eight files. It is fine to have two or three.
+
+In every spec file:
+
+- Separate **Observed** from **Intended (ask user)** (or **Intended (approved)** after the interview).
+- Keep it short. Link to existing docs (`README.md`, ADRs, `CLAUDE.md`) instead of copying them.
+- If a given spec file already exists, do not overwrite it. Append or refresh a marked `agentic-engineering` block with newly observed facts.
+
+### 5. Merge conventions into agent guidance
+
+Infer current conventions from the inventory: package manager, test command, lint, build, run/dev, formatter, branch habits, and pointers to existing rules.
+
+- If `AGENTS.md` is missing and `CLAUDE.md` is missing, create `AGENTS.md` from `assets/AGENTS.md`, then fill the marked block with observed conventions. Do not also create a new `CLAUDE.md`.
+- If `AGENTS.md` and/or `CLAUDE.md` already exist, append or refresh the marked block in each file that already exists. Do not create the other file just to mirror it. Point the block at the existing guidance; do not duplicate it.
+- Leave `.cursor/rules`, `.cursorrules`, and copilot instruction files in place. Mention them in the marked block so later agents still read them.
+
+The marked block should include, when known: test command, lint command, build command, run/dev command, and "follow the existing repo style."
+
+### 6. Write or merge `state.md`
+
+If `state.md` is missing, create it (you may start from `assets/state.md` and add the brownfield sections below). If it exists, merge: keep existing tickets and notes; refresh the baseline sections inside a marked block or clearly named headings without deleting user-added tickets.
+
+`state.md` must include:
+
+- **Done (existing)** — a baseline of what already works, in plain language. This is not a fake list of completed scaffolding tickets. Do not turn shipped code into `todo` work.
+- **Known bugs and debt** — from `FIXME`/`TODO`, failing docs, and user-confirmed issues.
+- **Baseline review** — the inferred test command, and a place to record pass/fail, last run time, and notes. Leave the result as `not run` until the suite is actually executed.
+- **Next tickets** — only the remaining work, as vertical slices, with blockers, spec files to read, acceptance criteria, and frontend vs backend (not both). Follow the `create-plan` ticket rules. Do not plan a ground-up rewrite unless the user asked for one.
+
+Recommend this next step explicitly: run the existing test suite and record the result in **Baseline review** before any new `implement` ticket. Prefer `/review-code` for that baseline run.
+
+If `tickets` is `linear` or `github` and the user already has remaining work to file, you may publish those next tickets now (blocker-first) and keep `state.md` as a thin index. Otherwise leave remaining work in `state.md` as local tickets; `/create-plan` or `/ticket-sync` can publish later.
+
+
+### 7. Commit the docs separately
+
+If this is a git repo, commit only the files this skill added or merged (`spec/`, `state.md`, and any `AGENTS.md` / `CLAUDE.md` edits). Do not include unrelated user changes. Use a message such as `docs: adopt agentic-engineering workflow`. Do not push unless the user asks.
+
+## Afterward
+
+Tell the user:
+
+1. What you found (short inventory).
+2. Which files you created vs merged.
+3. Which questions remain, if any.
+4. To read the new or updated specs and `state.md`.
+5. To run `/review-code` (baseline) before `/implement`.
+6. The branch name and commit, if any.
+
+On later runs, skip work that is already up to date and only refresh observed facts that changed.
