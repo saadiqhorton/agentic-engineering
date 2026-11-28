@@ -4,6 +4,54 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-11-28
+
+### Added
+- `fix-issues`: post-launch / regression phase skill. Creates
+  `.agentic/phases/NN-short-name/` with a scoped `spec/` delta, phase
+  `state.md`, and `implementation-plan.md`, leaving earlier phases untouched.
+  Tickets carry Observed / Expected / Evidence and require regression tests;
+  then reuse `implement` + `review-code` (format, lint, full suite as final
+  checks). Respects `local` / `linear` / `github` via `.agentic/config.md`.
+- Project layout under `.agentic/` (`assets/layout.md`): specs, ledger,
+  implementation plan, phases, and config. Root `AGENTS.md` points at it.
+  **Commit `.agentic/`.**
+- Non-destructive migration from legacy root `spec/` / `state.md` or
+  `development-tracker/` into `.agentic/` (offered by `adopt-project` and
+  noted in other skills).
+
+### Changed
+- All skills write and read plugin state under `.agentic/` (not repo-root
+  `spec/` / `state.md`, and not `development-tracker/`).
+- `create-plan`, `implement`, `review-code`, and `adopt-project` resolve the
+  active phase ledger; review-code records format/lint/full-suite final checks.
+- README lists eight skills, a short `.agentic/` tree, and post-launch usage.
+- `implement`: if the project is not a git repo or worktrees are unavailable,
+  run sub-agents sequentially in the main tree, say so, and record it in the
+  ledger; suggest `git init` but never run it unasked.
+- `review-code`: reviewer may fix clear, small in-scope bugs that its new tests
+  expose (re-run the full suite; record each fix); larger or out-of-scope finds
+  become new tickets/issues (or a `/fix-issues` phase), not silent fixes.
+- Restored harness verification (verified / blocked / documented-only) as
+  [VERIFICATION.md](VERIFICATION.md), linked from the README and CONTRIBUTING,
+  so the install table no longer reads as if every agent were equally proven.
+- `fix-issues` phase numbering: the first phase from this skill is always at
+  least `02` (initial work owns `01`), so a config-only, empty, or still-being-
+  created `.agentic/` cannot produce `phases/01-slug` and collide with the
+  template's `01 (initial)` row.
+- `assets/state.md` notes that the video's `@./state.md` path means
+  `.agentic/state.md` (or the active phase ledger) in this package.
+
+### Migration
+- After upgrading from 0.3.0, root `spec/` and `state.md` are no longer read by
+  any skill. Run `/adopt-project` (or the migration steps in `assets/layout.md`)
+  to move root `spec/`, `state.md`, and any `development-tracker/` phases under
+  `.agentic/`; nothing is deleted automatically. Migration merges at **file**
+  granularity (copy when absent; list skips and ask which wins on conflict) so
+  a pre-existing `.agentic/spec/` does not strand remaining root `spec/` files.
+  Migrated phase folders missing `state.md` get one from `assets/phase-state.md`;
+  **Active phase** is set only to a path that has a ledger.
+
 ## [0.3.0] - 2026-11-28
 
 First public release.

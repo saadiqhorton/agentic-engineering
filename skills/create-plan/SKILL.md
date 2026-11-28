@@ -1,23 +1,27 @@
 ---
 name: create-plan
-description: Create an implementation plan and a state.md ledger/tracker for agents working in different chat sessions, using vertical-slice tickets with blockers, spec files to read, and acceptance criteria. Use only when the user explicitly invokes this skill or explicitly asks you to create the plan and state.md. Do not invoke unless the user explicitly specifies.
+description: Create an implementation plan and a .agentic/state.md ledger/tracker for agents working in different chat sessions, using vertical-slice tickets with blockers, spec files to read, and acceptance criteria. Use only when the user explicitly invokes this skill or explicitly asks you to create the plan and state.md. Do not invoke unless the user explicitly specifies.
 ---
 
 # Create plan
 
 Do not start this skill unless the user explicitly asked for it.
 
-## Existing projects and ticket backends
+Layout: ledgers and specs live under **`.agentic/`** (`assets/layout.md`). Commit `.agentic/`.
 
-- If this repo already has substantial code and no `state.md`, suggest `/adopt-project` first (unless the user explicitly wants a greenfield plan anyway).
-- If `state.md` already exists, do not wipe **Done (existing)**, **Baseline review**, known debt, or a tracker index. Add or revise only upcoming tickets.
+## Existing projects, phases, and ticket backends
+
+- If this repo already has substantial code and no `.agentic/state.md`, suggest `/adopt-project` first (unless the user explicitly wants a greenfield plan anyway).
+- If you detect legacy root `spec/` / `state.md` or `development-tracker/`, offer the non-destructive migration in `layout.md` before planning.
+- If the user wants a **bug / post-launch** pass, prefer `/fix-issues` (new `.agentic/phases/NN-slug/`) instead of rewriting the primary plan. See `assets/phases.md`.
+- If `.agentic/state.md` already exists, do not wipe **Done (existing)**, **Baseline review**, known debt, **Phases**, or a tracker index. Add or revise only upcoming tickets for the **Active phase**.
 - Follow the repo's existing style and the test/lint/build/run commands in `AGENTS.md` or `.agentic/config.md` over the bundled templates.
 - Before publishing tickets, read `.agentic/config.md` and this skill's bundled `assets/ticket-backends.md`.
-  - `local` (default): write the full ledger into `state.md`, unchanged from the source video.
+  - `local` (default): write the full ledger into the active phase's `state.md`.
   - `linear` or `github`: after the user approves the breakdown, publish tickets to the tracker in blocker-first order, then write a thin `state.md` index of IDs. If the Linear MCP or `gh` is unavailable, degrade to `local` for this run and say so.
 
 
-Read the current `spec/` files and `AGENTS.md` fully before planning. Ask the user when requirements are ambiguous. Never invent requirements.
+Read `.agentic/spec/` (or the active phase `spec/`) and root `AGENTS.md` fully before planning. Ask the user when requirements are ambiguous. Never invent requirements.
 
 ## Prompt
 
@@ -25,9 +29,9 @@ Use this on-screen prompt from the source video:
 
 > create an implementation plan for this project and a state.md file that acts as a ledger/tracker for agents working in different chat sessions. state.md will be the first file any new agent reads before implementation
 
-Write the plan and create `state.md` at the project root if it does not exist. If it already exists, merge: keep **Done (existing)**, **Baseline review**, debt, and any tracker index, and update the upcoming ticket list. Start from `assets/state.md` and `assets/ticket.md` (bundled with this skill) only when you are creating a new file.
+Write the plan under `.agentic/` (optional `implementation-plan.md`) and create `.agentic/state.md` if it does not exist (include **Phases** / **Active phase** from `assets/state.md`). If it already exists, merge: keep **Done (existing)**, **Baseline review**, debt, **Phases**, and any tracker index, and update the upcoming ticket list for the active phase. When **Active phase** is a `phases/…` path, write tickets into `.agentic/<that path>/state.md` instead of replacing the primary ticket list. Start from `assets/state.md` and `assets/ticket.md` only when creating a new file.
 
-`state.md` is the handoff ledger. Older agents must leave enough in it that a newer agent in a new chat session can pick up the remaining work.
+The active `state.md` is the handoff ledger. Older agents must leave enough in it that a newer agent in a new chat session can pick up the remaining work.
 
 ## Rules for every ticket
 
@@ -49,7 +53,7 @@ From the source video: a **vertical slice** implements one feature down the stac
 
 Do not put frontend and backend in the same ticket. The source video's reason: it visibly reduces code quality.
 
-Include blockers so an agent cannot start ticket 7 when ticket 5 is unfinished. List the spec files a ticket's agent must read (if an agent works on memory and never reads the memory spec, the specs were pointless).
+Include blockers so an agent cannot start ticket 7 when ticket 5 is unfinished. List the spec files a ticket's agent must read (paths under `.agentic/spec/` or the phase `spec/`).
 
 ## Ticket shape
 
@@ -66,4 +70,4 @@ Start with scaffolding and a clean project structure. End with whatever polishin
 
 ## After writing
 
-Tell the user to read the plan and `state.md`. The next explicit step is `implement` for the first unblocked ticket, then `review-code`.
+Tell the user to read the plan and `.agentic/state.md`, and to **commit `.agentic/`**. The next explicit step is `implement` for the first unblocked ticket, then `review-code`.

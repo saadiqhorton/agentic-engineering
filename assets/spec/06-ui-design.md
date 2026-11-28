@@ -2,7 +2,7 @@
 
 Fill this with the `design-principles` skill from reference images. Do not invent a generic look if references are missing.
 
-The source video first called this `design.md`, then showed it in the spec tree as `spec/06-ui-design.md`.
+The source video first called this `design.md`, then showed it in the spec tree as `spec/06-ui-design.md`. In this package it lives at `.agentic/spec/06-ui-design.md`.
 
 ## Reference images
 

@@ -1,6 +1,8 @@
 # Ticket backends
 
-Shared rules for `create-plan`, `implement`, `review-code`, `adopt-project`, `spec-grill`, and `ticket-sync`. Read `.agentic/config.md` in the current project before creating or moving tickets. If that file is missing, treat the backend as `local` and, on a first-time setup, ask the user once (recommended answer: `local` unless they already use Linear or GitHub Issues for this repo). Then write `.agentic/config.md` from this skill's bundled `assets/config.md`. Do not overwrite an existing config without asking.
+Shared rules for `create-plan`, `implement`, `review-code`, `adopt-project`, `spec-grill`, `fix-issues`, and `ticket-sync`. Read `.agentic/config.md` before creating or moving tickets. If that file is missing, treat the backend as `local` and, on a first-time setup, ask the user once (recommended answer: `local` unless they already use Linear or GitHub Issues for this repo). Then write `.agentic/config.md` from this skill's bundled `assets/config.md`. Do not overwrite an existing config without asking. Commit `.agentic/` with the project (see `layout.md`).
+
+Phase folders under `.agentic/phases/` use the **same** `.agentic/config.md`. Their `state.md` is either the full local ledger for that phase or a thin index of tracker IDs, same rules as the primary `.agentic/state.md`.
 
 ## What we borrow from Matt Pocock's skills
 
@@ -20,7 +22,7 @@ Not borrowed: his "tracer bullet" that cuts frontend and backend in one ticket. 
 
 ## `local`
 
-Keep Manware's `state.md` flow unchanged. Ticket bodies, blockers, specs to read, and acceptance criteria live in `state.md`. Status changes happen only there.
+Keep Manware's ledger flow under `.agentic/`. Ticket bodies, blockers, specs to read, and acceptance criteria live in the **active** phase's `state.md` (`.agentic/state.md` when Active phase is `.`). Status changes happen only there.
 
 ## `linear`
 

@@ -23,7 +23,7 @@ Tickets that must be completed before this one can start:
 
 ## Layer
 
-Frontend or backend, not both. If this is frontend, the agent must use the reference images and `spec/06-ui-design.md`.
+Frontend or backend, not both. If this is frontend, the agent must use the reference images and `.agentic/spec/06-ui-design.md` (unless the ticket names another design file).
 
 -
 
@@ -33,10 +33,17 @@ One vertical slice (one feature down the stack, not an entire horizontal layer).
 
 -
 
+## Bug / regression fields (when this ticket fixes an observed issue)
+
+- Observed:
+- Expected:
+- Evidence: (exact error text, status code, UI behavior — do not invent)
+
 ## Acceptance criteria
 
 - [ ]
 - [ ]
+- [ ] Regression test covers the failure (required for bug tickets)
 
 ## Handoff notes
 
