@@ -168,7 +168,9 @@ ok "local clone install works with git, curl, and wget hidden from PATH"
 # defaults to main, so pass AE_TEST_REF=<your pushed branch> before merging.
 TEST_REF="${AE_TEST_REF:-main}"
 export TEST_REF
-PATH="$nogit" bash -c 'cat "$1" | bash -s -- --project "$2" --target claude --target copilot --ref "$3"' _ "$INSTALL" "$tmp/remote" "$TEST_REF"
+if ! PATH="$nogit" bash -c 'cat "$1" | bash -s -- --project "$2" --target claude --target copilot --ref "$3"' _ "$INSTALL" "$tmp/remote" "$TEST_REF"; then
+  fail "git-free remote install of ref '$TEST_REF' failed (set AE_TEST_REF to a ref that exists)"
+fi
 [ -f "$tmp/remote/.claude/skills/spec-grill/SKILL.md" ] || fail "git-free remote install of ref '$TEST_REF' missing claude skill (set AE_TEST_REF to a ref that exists)"
 [ -f "$tmp/remote/.github/skills/spec-grill/SKILL.md" ] || fail "git-free remote install missing copilot skill"
 count="$(find "$tmp/remote/.claude/skills" -mindepth 1 -maxdepth 1 -type d | wc -l)"

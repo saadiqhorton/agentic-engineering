@@ -36,10 +36,13 @@ First public release.
 
 ### Fixed
 - `install.sh` tarball downloads use `curl --proto '=https' --proto-redir '=https'`
-  (and `wget --https-only` when that flag is supported) so a redirect cannot
-  downgrade to http.
+  (and `wget --max-redirect=0 -T 30` when supported) so a redirect cannot
+  downgrade to http. (`wget --https-only` only applies in recursive mode, so it
+  is not used for this single-file fetch.)
 - `scripts/validate.py` reports a clean FAIL when a manifest is valid JSON but
-  not an object, instead of raising `AttributeError`.
+  not an object, and when nested fields such as `package.json` `pi`, marketplace
+  `plugins`/`policy`/`metadata`, or SKILL.md frontmatter are not objects,
+  instead of raising `AttributeError`.
 - `adopt-project` includes `.agentic/config.md` (created or updated in step 3b)
   in the adoption commit list so the chosen ticket backend is tracked.
 - `install.sh` downloads a GitHub tarball with `curl` (or `wget`) and `tar` when

@@ -69,7 +69,11 @@ Options:
                     required, main                  commit, for example
                                                     `--ref <branch-or-commit>`
                                                     (downloaded as a tarball).
-                                                    Also settable with
+                                                    From a clone, --ref still
+                                                    downloads that ref instead
+                                                    of using the sibling
+                                                    skills/ folder. Also
+                                                    settable with
                                                     AGENTIC_ENGINEERING_REF (the
                                                     flag wins if both are set).
   --list            off                             Print each target and the
@@ -351,14 +355,16 @@ fetch_tarball() {
       exit 1
     fi
   elif has wget; then
-    # GNU wget supports --https-only; other wget builds may not.
-    if wget --help 2>&1 | grep -q -- '--https-only'; then
-      if ! wget --https-only -q -O "$out" "$url"; then
+    # codeload returns the tarball directly (zero redirects). Refuse redirects so
+    # an http downgrade cannot sneak in. GNU wget's --https-only only applies in
+    # recursive mode, so it would not protect this single-file fetch.
+    if wget --help 2>&1 | grep -q -- '--max-redirect'; then
+      if ! wget --max-redirect=0 -T 30 -q -O "$out" "$url"; then
         rm -f "$out"
         echo "failed to fetch skills from $url. Check --ref / AGENTIC_ENGINEERING_REF and AGENTIC_ENGINEERING_REPO." >&2
         exit 1
       fi
-    elif ! wget -q -O "$out" "$url"; then
+    elif ! wget -T 30 -q -O "$out" "$url"; then
       rm -f "$out"
       echo "failed to fetch skills from $url. Check --ref / AGENTIC_ENGINEERING_REF and AGENTIC_ENGINEERING_REPO." >&2
       exit 1

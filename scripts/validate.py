@@ -35,9 +35,15 @@ def load_json_object(path, label=None):
         return {}
     return data
 
+def as_obj(value, label):
+    """Return value if it is a dict; otherwise record a clean FAIL and return {}."""
+    if isinstance(value, dict):
+        return value
+    err(f"{label}: expected a JSON/YAML object, got {type(value).__name__}")
+    return {}
+
 def load(p):
     return load_json_object(ROOT / p, p)
-
 
 
 
@@ -51,8 +57,10 @@ def main():
         text = f.read_text()
         m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
         if not m: err(f"{f}: missing YAML frontmatter"); continue
-        try: fm = yaml.safe_load(m.group(1))
+        try: fm_raw = yaml.safe_load(m.group(1))
         except yaml.YAMLError as e: err(f"{f}: YAML error: {e}"); continue
+        fm = as_obj(fm_raw, f"{f}: frontmatter")
+        if not fm: continue
         name, desc = fm.get("name"), fm.get("description")
         if name != folder: err(f"{f}: name {name!r} != folder {folder!r}")
         if not isinstance(name, str) or not NAME_RE.match(name) or len(name) > 64: err(f"{f}: invalid name {name!r}")
@@ -88,17 +96,22 @@ def main():
         if not d.get("version"): err(f"{label}: version missing")
     for k in ("name","owner","plugins"):
         if k not in cmkt: err(f".claude-plugin/marketplace.json: missing {k}")
-    if "name" not in cmkt.get("owner", {}): err("claude marketplace: owner.name required")
-    for p in cmkt.get("plugins", []):
+    owner = as_obj(cmkt.get("owner", {}), ".claude-plugin/marketplace.json owner")
+    if "name" not in owner: err("claude marketplace: owner.name required")
+    for i, p_raw in enumerate(cmkt.get("plugins", [])):
+        p = as_obj(p_raw, f".claude-plugin/marketplace.json plugins[{i}]")
         if not p.get("name") or "source" not in p: err("claude marketplace entry needs name and source")
     for k in ("name","plugins"):
         if k not in xmkt: err(f".agents/plugins/marketplace.json: missing {k}")
-    for p in xmkt.get("plugins", []):
+    for i, p_raw in enumerate(xmkt.get("plugins", [])):
+        p = as_obj(p_raw, f".agents/plugins/marketplace.json plugins[{i}]")
         for k in ("name","source","policy","category"):
             if k not in p: err(f"codex marketplace entry missing {k}")
+        policy = as_obj(p.get("policy", {}), f".agents/plugins/marketplace.json plugins[{i}].policy")
         for k in ("installation","authentication"):
-            if k not in p.get("policy", {}): err(f"codex marketplace entry policy.{k} missing")
-        if not str(p.get("source", {}).get("path", "")).startswith("./"): err("codex marketplace source.path must start with ./")
+            if k not in policy: err(f"codex marketplace entry policy.{k} missing")
+        source = as_obj(p.get("source", {}), f".agents/plugins/marketplace.json plugins[{i}].source")
+        if not str(source.get("path", "")).startswith("./"): err("codex marketplace source.path must start with ./")
 
     # ---- versions ---------------------------------------------------------------
     cl = (ROOT / "CHANGELOG.md").read_text()
@@ -107,12 +120,14 @@ def main():
     if not latest: err("CHANGELOG.md has no '## [x.y.z]' heading")
     pkgjs = load("package.json")
     if pkgjs.get("name") != "agentic-engineering": err("package.json: name must be agentic-engineering")
-    if pkgjs.get("pi", {}).get("skills") != ["./skills"]: err("package.json: pi.skills must be [\"./skills\"]")
+    pi = as_obj(pkgjs.get("pi", {}), "package.json pi")
+    if pi.get("skills") != ["./skills"]: err("package.json: pi.skills must be [\"./skills\"]")
     if "pi-package" not in pkgjs.get("keywords", []): err("package.json: keywords should include pi-package")
     ok("package.json pi manifest present")
+    metadata = as_obj(cmkt.get("metadata", {}), ".claude-plugin/marketplace.json metadata")
     versions = {"plugin.json":plugin.get("version"),".claude-plugin/plugin.json":claude.get("version"),
                 ".cursor-plugin/plugin.json":cursor.get("version"),"gemini-extension.json":gemini.get("version"),
-                ".claude-plugin/marketplace.json metadata":cmkt.get("metadata",{}).get("version"),
+                ".claude-plugin/marketplace.json metadata":metadata.get("version"),
                 "package.json":pkgjs.get("version"),"CHANGELOG.md":latest}
     if len(set(versions.values())) != 1: err(f"version mismatch: {versions}")
     else: ok(f"all versions = {latest}")

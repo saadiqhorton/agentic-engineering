@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Cheap unit tests for scripts/validate.py helpers."""
+"""Cheap unit tests for scripts/validate.py helpers and nested-object crash paths."""
 import json
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -15,6 +16,19 @@ def check(name, ok):
         print(f"FAIL: {name}")
         sys.exit(1)
     print(f"ok:   {name}")
+
+
+def run_validate():
+    return subprocess.run(
+        [sys.executable, str(validate.ROOT / "scripts/validate.py")],
+        capture_output=True,
+        text=True,
+    )
+
+
+def assert_clean_fail(name, combined):
+    check(f"{name}: exit is FAIL not crash", "FAIL:" in combined)
+    check(f"{name}: no Traceback", "Traceback" not in combined)
 
 
 def main():
@@ -69,6 +83,44 @@ def main():
             print("FAIL: non-object still leads to AttributeError")
             sys.exit(1)
         check("non-object is safe for .get() chains", True)
+
+        validate.errors.clear()
+        nested = validate.as_obj([], "package.json pi")
+        check("as_obj list returns {}", nested == {})
+        check(
+            "as_obj list is a clean FAIL",
+            len(validate.errors) == 1 and "expected a JSON/YAML object, got list" in validate.errors[0],
+        )
+        validate.errors.clear()
+        check("as_obj dict passes through", validate.as_obj({"a": 1}, "x") == {"a": 1} and not validate.errors)
+
+    # Subprocess fixtures: nested non-objects must exit 1 with FAIL:, never Traceback.
+    pkg = validate.ROOT / "package.json"
+    pkg_orig = pkg.read_text()
+    try:
+        data = json.loads(pkg_orig)
+        data["pi"] = []
+        pkg.write_text(json.dumps(data, indent=2) + "\n")
+        r = run_validate()
+        combined = (r.stdout or "") + (r.stderr or "")
+        check("pi=[] subprocess exits 1", r.returncode == 1)
+        assert_clean_fail("pi=[]", combined)
+        check("pi=[] mentions package.json pi", "package.json pi" in combined)
+    finally:
+        pkg.write_text(pkg_orig)
+
+    skill = validate.ROOT / "skills/spec-grill/SKILL.md"
+    skill_orig = skill.read_text()
+    try:
+        # Frontmatter that parses to a YAML sequence instead of a mapping.
+        skill.write_text("---\n- not: a mapping\n---\n\n# broken\n")
+        r = run_validate()
+        combined = (r.stdout or "") + (r.stderr or "")
+        check("frontmatter sequence subprocess exits 1", r.returncode == 1)
+        assert_clean_fail("frontmatter sequence", combined)
+        check("frontmatter sequence mentions frontmatter", "frontmatter" in combined)
+    finally:
+        skill.write_text(skill_orig)
 
     print("all validate.py helper tests passed")
 
