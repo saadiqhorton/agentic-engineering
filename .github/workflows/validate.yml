@@ -11,19 +11,24 @@ permissions:
 jobs:
   skills-and-manifests:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install validators
-        run: pip install skills-ref jsonschema pyyaml
+        run: pip install "skills-ref" "jsonschema==4.23.0" "pyyaml==6.0.2"
       - name: Validate skills, manifests, versions, bundled assets
         run: python scripts/validate.py
       - name: Validate each skill with the Agent Skills reference validator
         run: |
           for d in skills/*/; do agentskills validate "$d"; done
       - name: install.sh help, dry run, and project-scope tests
+        env:
+          # The tarball test downloads the code under test, so it does not depend
+          # on a branch that may be deleted after merge.
+          AE_TEST_REF: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           ./install.sh --help
           ./install.sh --list
@@ -34,10 +39,11 @@ jobs:
 
   claude-plugin:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
       - name: claude plugin validate
-        run: npx --yes @anthropic-ai/claude-code plugin validate .
+        run: npx --yes @anthropic-ai/claude-code@2 plugin validate .

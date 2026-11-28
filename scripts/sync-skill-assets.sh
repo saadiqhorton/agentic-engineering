@@ -8,22 +8,31 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-MODE=write
-[ "${1:-}" = "--check" ] && MODE=check
+MODE="write"
+[ "${1:-}" = "--check" ] && MODE="check"
 
-# skill -> files/dirs under assets/ that the skill's SKILL.md reads
-declare -A NEEDS=(
-  [adopt-project]="AGENTS.md adopt-section.md state.md ticket.md config.md ticket-backends.md"
-  [spec-grill]="AGENTS.md spec config.md ticket-backends.md"
-  [create-plan]="state.md ticket.md config.md ticket-backends.md"
-  [implement]="config.md ticket-backends.md"
-  [review-code]="config.md ticket-backends.md"
-  [ticket-sync]="state.md config.md ticket-backends.md"
-)
+# Skills that bundle templates, mapping skill -> items under assets/ that its
+# SKILL.md reads. A case statement (not an associative array) keeps this running
+# on Bash 3.2, which is what macOS ships; install.sh targets the same baseline.
+SKILLS="adopt-project spec-grill create-plan implement review-code ticket-sync"
+# Skills that read no bundled templates.
+NO_ASSETS="design-principles"
+
+needs() {
+  case "$1" in
+    adopt-project) echo "AGENTS.md adopt-section.md state.md ticket.md config.md ticket-backends.md" ;;
+    spec-grill)    echo "AGENTS.md spec config.md ticket-backends.md" ;;
+    create-plan)   echo "state.md ticket.md config.md ticket-backends.md" ;;
+    implement)     echo "config.md ticket-backends.md" ;;
+    review-code)   echo "config.md ticket-backends.md" ;;
+    ticket-sync)   echo "state.md config.md ticket-backends.md" ;;
+    *)             echo "" ;;
+  esac
+}
 
 status=0
-for skill in "${!NEEDS[@]}"; do
-  for item in ${NEEDS[$skill]}; do
+for skill in $SKILLS; do
+  for item in $(needs "$skill"); do
     src="assets/$item"
     dst="skills/$skill/assets/$item"
     if [ "$MODE" = check ]; then
@@ -37,5 +46,17 @@ for skill in "${!NEEDS[@]}"; do
     fi
   done
 done
+
+# A skill folder that is in neither list would silently keep stale copies, so
+# call it out instead of passing.
+for dir in skills/*/; do
+  [ -d "$dir" ] || continue
+  name="$(basename "$dir")"
+  case " $SKILLS $NO_ASSETS " in
+    *" $name "*) ;;
+    *) echo "skill not covered by SKILLS or NO_ASSETS: $name" >&2; status=1 ;;
+  esac
+done
+
 [ "$MODE" = check ] && [ $status -eq 0 ] && echo "skill assets are in sync"
 exit $status

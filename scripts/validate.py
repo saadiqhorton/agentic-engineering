@@ -7,7 +7,8 @@ Checks:
   * bundled skill assets are in sync with ./assets (scripts/sync-skill-assets.sh --check)
   * all JSON manifests parse; root plugin.json validates against the vendored Agent Plugins schema
   * Claude marketplace.json and Codex marketplace.json have their required fields
-  * package.json declares the Pi package (pi.skills, pi-package keyword)\n  * every manifest carries the same version as CHANGELOG.md's newest release
+  * package.json declares the Pi package (pi.skills, pi-package keyword)
+  * every manifest carries the same version as CHANGELOG.md's newest release
 Exit code 1 on any failure.
 """
 import json, re, subprocess, sys

@@ -35,7 +35,7 @@ mkdir -p "$tmp/proj"
 out="$(cd "$tmp/proj" && "$INSTALL" --project --list)"
 echo "$out" | grep -q "$tmp/proj/.agents/skills" || fail "cwd project agents: $out"
 echo "$out" | grep -q "$tmp/proj/.github/skills" || fail "cwd project copilot (should be .github/skills): $out"
-echo "$out" | grep -qv "$tmp/proj/.copilot/skills" || fail "project copilot must not be .copilot/skills"
+if echo "$out" | grep -q "$tmp/proj/.copilot/skills"; then fail "project copilot must not be .copilot/skills"; fi
 echo "$out" | grep -q "$tmp/proj/.opencode/skills" || fail "cwd project opencode"
 echo "$out" | grep -q "$tmp/proj/.pi/skills" || fail "cwd project pi"
 echo "$out" | grep -q "$tmp/proj/.devin/skills" || fail "cwd project windsurf"
@@ -76,10 +76,32 @@ ok "project --target all writes official folders (7 skills each), not .copilot o
 [ ! -d "$tmp/default/.claude" ] || fail "default project target should not write .claude/"
 ok "project default target is only agents"
 
-# --force replaces; without it, skips
+# --force replaces; without it, skips (assert the file content, not just exit codes)
+printf 'tampered\n' > "$tmp/app/.claude/skills/implement/SKILL.md"
 "$INSTALL" --project "$tmp/app" --target claude >/dev/null
+[ "$(head -1 "$tmp/app/.claude/skills/implement/SKILL.md")" = "tampered" ] || fail "no --force should have skipped the existing skill"
 "$INSTALL" --force --project "$tmp/app" --target claude >/dev/null
+[ "$(head -1 "$tmp/app/.claude/skills/implement/SKILL.md")" = "---" ] || fail "--force did not replace the existing skill"
 ok "skip-existing and --force still work at project scope"
+
+# No HOME: fail with a clear message instead of an unbound-variable abort
+set +e
+outh="$(env -u HOME "$INSTALL" --list 2>&1)"
+rch=$?
+set -e
+[ "$rch" -ne 0 ] || fail "user-scope install without HOME should fail: $outh"
+echo "$outh" | grep -q 'HOME is not set' || fail "missing-HOME message unclear: $outh"
+ok "missing HOME fails with a clear message"
+
+# An unknown --target must not install anything, even next to a valid target
+set +e
+outt="$("$INSTALL" --project "$tmp/badtarget" --target claude --target bogus 2>&1)"
+rct=$?
+set -e
+[ "$rct" -ne 0 ] || fail "unknown --target should exit non-zero: $outt"
+echo "$outt" | grep -q 'unknown target: bogus' || fail "unknown --target message missing: $outt"
+[ ! -d "$tmp/badtarget/.claude" ] || fail "unknown --target still installed claude skills (partial install)"
+ok "unknown --target fails before writing anything"
 
 # User-scope detection: one marker -> one target (no duplicate shared-folder writes)
 detect_check() {
@@ -141,9 +163,13 @@ count="$(find "$tmp/local-only/.claude/skills" -mindepth 1 -maxdepth 1 -type d |
 ok "local clone install works with git, curl, and wget hidden from PATH"
 
 # Remote tarball fetch with git hidden (piped, so BASH_SOURCE is unset).
-# Uses the already-pushed branch so CI can reach the tarball.
-PATH="$nogit" bash -c 'cat "$1" | bash -s -- --project "$2" --target claude --target copilot --ref publish-v0.3.0' _ "$INSTALL" "$tmp/remote"
-[ -f "$tmp/remote/.claude/skills/spec-grill/SKILL.md" ] || fail "git-free remote install missing claude skill"
+# AE_TEST_REF picks the ref to download: CI sets it to the commit under test (PR
+# head or pushed commit), so this never depends on a throwaway branch. Locally it
+# defaults to main, so pass AE_TEST_REF=<your pushed branch> before merging.
+TEST_REF="${AE_TEST_REF:-main}"
+export TEST_REF
+PATH="$nogit" bash -c 'cat "$1" | bash -s -- --project "$2" --target claude --target copilot --ref "$3"' _ "$INSTALL" "$tmp/remote" "$TEST_REF"
+[ -f "$tmp/remote/.claude/skills/spec-grill/SKILL.md" ] || fail "git-free remote install of ref '$TEST_REF' missing claude skill (set AE_TEST_REF to a ref that exists)"
 [ -f "$tmp/remote/.github/skills/spec-grill/SKILL.md" ] || fail "git-free remote install missing copilot skill"
 count="$(find "$tmp/remote/.claude/skills" -mindepth 1 -maxdepth 1 -type d | wc -l)"
 [ "$count" -eq 7 ] || fail "git-free remote install has $count skill dirs, expected 7"

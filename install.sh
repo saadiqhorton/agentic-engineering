@@ -81,6 +81,7 @@ Environment:
 
   Variable                      Default
   HOME                          your current home; user-scope installs go here
+                                (required for user-scope; --project works without it)
   AGENTIC_ENGINEERING_REPO      https://github.com/saadiqhorton/agentic-engineering.git
                                 GitHub repo (https URL or owner/repo) to
                                 download from when skills are not available
@@ -195,6 +196,28 @@ done
 # If --scope project was set (or --project), resolve the project directory.
 if [ "$SCOPE" = "project" ]; then
   if [ -z "$PROJECT" ]; then PROJECT="."; fi
+fi
+
+# User-scope installs are rooted at $HOME; under `set -u` a missing HOME aborts
+# half way through with an unbound-variable message, so fail early and say why.
+if [ "$SCOPE" = "user" ] && [ -z "${HOME:-}" ]; then
+  echo "HOME is not set, and a user-scope install needs it. Pass --project DIR (or --scope project) to install into a repository instead." >&2
+  exit 2
+fi
+
+# Validate every target before anything is written, so a typo does not leave a
+# partially installed set of skills behind.
+if [ ${#TARGETS[@]} -gt 0 ]; then
+  for t in "${TARGETS[@]}"; do
+    [ "$t" = "all" ] && continue
+    case "$t" in
+      agents|claude|cursor|cline|kiro|opencode|pi|amp|copilot|gemini|windsurf) ;;
+      *)
+        echo "unknown target: $t (use agents|claude|cursor|cline|kiro|opencode|pi|amp|copilot|gemini|windsurf|all)" >&2
+        exit 2
+        ;;
+    esac
+  done
 fi
 
 dir_for() {
@@ -464,8 +487,13 @@ EOF
       continue
     fi
     mkdir -p "$dest"
+    # Copy beside the destination and rename over it, so a copy that fails part
+    # way through cannot leave the user with no skill folder at all.
+    stage="$(mktemp -d "$dest/.agentic-engineering-stage.XXXXXX")"
+    CLEANUP_DIRS+=("$stage")
+    cp -R "$skill/." "$stage/"
     rm -rf "$target"
-    cp -R "$skill" "$target"
+    mv "$stage" "$target"
     echo "  install $name"
     installed=$((installed + 1))
   done

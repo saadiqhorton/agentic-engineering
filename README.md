@@ -379,6 +379,7 @@ python scripts/validate.py                      # skills, manifests, versions, b
 for d in skills/*/; do agentskills validate "$d"; done
 scripts/sync-skill-assets.sh                    # after editing anything in assets/
 scripts/test-install.sh                         # install.sh flags and official project/user paths
+AE_TEST_REF=<your-branch> scripts/test-install.sh   # same, while the branch is not on main yet
 claude plugin validate .                        # needs Claude Code
 ```
 
