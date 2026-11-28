@@ -62,6 +62,7 @@ for rel in \
   .opencode/skills .pi/skills .github/skills .gemini/skills .devin/skills
 do
   [ -f "$tmp/app/$rel/spec-grill/SKILL.md" ] || fail "missing $rel/spec-grill/SKILL.md"
+  [ -f "$tmp/app/$rel/fix-issues/SKILL.md" ] || fail "missing $rel/fix-issues/SKILL.md"
   count="$(find "$tmp/app/$rel" -mindepth 1 -maxdepth 1 -type d | wc -l)"
   [ "$count" -eq 8 ] || fail "$rel has $count skill dirs, expected 8"
 done
@@ -158,6 +159,7 @@ if PATH="$nocurl" command -v wget >/dev/null; then fail "wget visible on nocurl 
 # Local clone uses files next to the script: no network, no git/curl/wget needed.
 PATH="$nocurl" "$INSTALL" --project "$tmp/local-only" --target claude >/dev/null
 [ -f "$tmp/local-only/.claude/skills/spec-grill/SKILL.md" ] || fail "local clone install failed without git/curl"
+[ -f "$tmp/local-only/.claude/skills/fix-issues/SKILL.md" ] || fail "local clone install missing fix-issues"
 count="$(find "$tmp/local-only/.claude/skills" -mindepth 1 -maxdepth 1 -type d | wc -l)"
 [ "$count" -eq 8 ] || fail "local-only install has $count skill dirs, expected 8"
 ok "local clone install works with git, curl, and wget hidden from PATH"
@@ -186,6 +188,7 @@ if [ "$remote_rc" -ne 0 ]; then
   esac
 fi
 [ -f "$tmp/remote/.claude/skills/spec-grill/SKILL.md" ] || fail "git-free remote install of ref '$TEST_REF' fetched no claude skill (does '$TEST_REF' contain skills/?)"
+[ -f "$tmp/remote/.claude/skills/fix-issues/SKILL.md" ] || fail "git-free remote install of ref '$TEST_REF' missing fix-issues"
 [ -f "$tmp/remote/.github/skills/spec-grill/SKILL.md" ] || fail "git-free remote install missing copilot skill"
 count="$(find "$tmp/remote/.claude/skills" -mindepth 1 -maxdepth 1 -type d | wc -l)"
 [ "$count" -eq 8 ] || fail "git-free remote install has $count skill dirs, expected 8"

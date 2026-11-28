@@ -43,7 +43,7 @@ Read `assets/layout.md` and `assets/phases.md`.
 
 1. Ensure `.agentic/phases/` exists (create `.agentic/` if missing).
 2. List existing entries matching `NN-*`.
-3. Next number = max existing `NN` + 1. If there are none and `.agentic/state.md` or `.agentic/spec/` already exists, start at `02` (initial work counts as phase 01). If `.agentic/` has no ledger/specs yet, start at `01`.
+3. Next number = max existing `NN` + 1. If there are none and `.agentic/` already has any of `state.md`, `spec/`, `config.md`, or `implementation-plan.md`, start at `02` (initial work counts as phase 01 — even a config-only adopt). Start at `01` only when `.agentic/` is empty or missing those.
 4. Create `.agentic/phases/NN-slug/` (no spaces) with:
    - `spec/00-issues.md` — scoped delta only
    - `state.md` — from `assets/phase-state.md`, filled for this phase

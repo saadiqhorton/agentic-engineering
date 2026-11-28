@@ -11,8 +11,9 @@ scripts/sync-skill-assets.sh --check
 scripts/test-install.sh
 # While a branch is not on main yet:
 AE_TEST_REF=<your-branch> scripts/test-install.sh
-shellcheck -S warning install.sh scripts/*.sh
-claude plugin validate .   # needs Claude Code
+claude plugin validate .   # needs Claude Code; also covered in CI
+# Optional locally (not run in CI):
+# shellcheck -S warning install.sh scripts/*.sh
 ```
 
 After editing anything under `assets/`, run `scripts/sync-skill-assets.sh` so each skill's bundled `assets/` stays in sync (CI fails on drift).

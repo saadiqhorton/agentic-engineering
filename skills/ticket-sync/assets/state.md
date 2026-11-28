@@ -35,6 +35,8 @@ Review instruction from the source video (pasted into `state.md` there). After i
 
 > read @./state.md use sub agents & git worktrees wherever needed. after implementation, spawn fresh, unbiased sub agents to create comprehensive test cases to challenge the development, test whether the acceptance criteria is met, check if design principles are followed correctly, and run the full test suite.
 
+(In this package the ledger path is `.agentic/state.md`, or the active phase ledger under `.agentic/phases/…`.)
+
 
 ## Ticket backend
 
