@@ -244,9 +244,10 @@ has() { command -v "$1" >/dev/null 2>&1; }
 
 detect() {
   local found=()
-  if has codex || has cursor || has agent || has goose || has gemini || has windsurf || has devin \
-     || [ -d "$HOME/.codex" ] || [ -d "$HOME/.cursor" ] || [ -d "$HOME/.config/goose" ] || [ -d "$HOME/.gemini" ] \
-     || [ -d "$HOME/.codeium/windsurf" ] || [ -d "$HOME/.config/devin" ] || [ -d "$HOME/.agents" ]; then found+=(agents); fi
+  # `agents` (the shared ~/.agents/skills folder) is only for agents that read it
+  # as their own folder: Codex and Goose. Cursor, Gemini, and Windsurf/Devin get
+  # their own folders below, so detecting them does not also fill the shared one.
+  if has codex || has goose || [ -d "$HOME/.codex" ] || [ -d "$HOME/.config/goose" ] || [ -d "$HOME/.agents" ]; then found+=(agents); fi
   if has claude || [ -d "$HOME/.claude" ]; then found+=(claude); fi
   if has cline || [ -d "$HOME/.cline" ]; then found+=(cline); fi
   if has kiro || has kiro-cli || [ -d "$HOME/.kiro" ]; then found+=(kiro); fi
@@ -255,7 +256,7 @@ detect() {
   if has amp || [ -d "$HOME/.config/amp" ] || [ -d "$HOME/.config/agents" ]; then found+=(amp); fi
   if has copilot || [ -d "$HOME/.copilot" ]; then found+=(copilot); fi
   if has gemini || [ -d "$HOME/.gemini" ]; then found+=(gemini); fi
-  if has cursor || [ -d "$HOME/.cursor" ]; then found+=(cursor); fi
+  if has cursor || has cursor-agent || [ -d "$HOME/.cursor" ]; then found+=(cursor); fi
   if has windsurf || has devin || [ -d "$HOME/.config/devin" ] || [ -d "$HOME/.codeium/windsurf" ]; then found+=(windsurf); fi
   printf '%s\n' "${found[@]:-}"
 }

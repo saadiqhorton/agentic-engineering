@@ -34,6 +34,17 @@ First public release.
   package.json), version consistency, and `install.sh` help, dry-run, and
   project-scope path tests (`scripts/test-install.sh`).
 
+### Fixed
+- User-scope auto-detection no longer writes the shared `~/.agents/skills` when only
+  Cursor, Gemini CLI, or Windsurf/Devin is detected (it duplicated skills and made
+  Gemini report skill conflicts); those agents now get only their own folder. Detection
+  also checks `cursor-agent` instead of the generic `agent` command name.
+- Gemini CLI version note: git-URL `extensions install` failing was reproduced on 0.71.1;
+  issue #30416 itself documents `extensions update` on 0.70.0.
+- Roo Code note now gives the real dates (announced April 21, 2026; shut down May 15, 2026).
+- Linear MCP hint: the maintainer comment in linear/linear#1049 only confirms the
+  `update_issue` to `save_issue` rename; the create behavior is a community report.
+
 ### Changed
 - Each skill bundles the templates it reads in its own `assets/` folder, so a skill
   keeps working when installed by itself (`npx skills add`, `~/.claude/skills`,

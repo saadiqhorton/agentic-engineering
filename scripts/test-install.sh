@@ -78,5 +78,27 @@ ok "project default target is only agents"
 "$INSTALL" --force --project "$tmp/app" --target claude >/dev/null
 ok "skip-existing and --force still work at project scope"
 
+# User-scope detection: one marker -> one target (no duplicate shared-folder writes)
+detect_check() {
+  local marker="$1" want="$2" h got
+  h="$(mktemp -d "$tmp/detect.XXXXXX")"
+  mkdir -p "$h/$marker"
+  got="$(env -i HOME="$h" PATH=/usr/bin:/bin "$INSTALL" --dry-run | awk '/^==/{print $2}' | tr '\n' ' ')"
+  [ "$got" = "$want " ] || fail "detect ~/$marker: got '$got', want '$want'"
+}
+detect_check .codex agents
+detect_check .config/goose agents
+detect_check .agents agents
+detect_check .cursor cursor
+detect_check .gemini gemini
+detect_check .codeium/windsurf windsurf
+detect_check .config/devin windsurf
+detect_check .claude claude
+detect_check .kiro kiro
+detect_check .config/opencode opencode
+detect_check .pi pi
+detect_check .copilot copilot
+ok "user-scope detection maps each agent to its own folder only"
+
 echo
 echo "all install.sh tests passed"
