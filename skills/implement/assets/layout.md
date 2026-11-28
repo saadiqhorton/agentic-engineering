@@ -53,9 +53,9 @@ If the repo still has any of:
 **Offer** a non-destructive migration into `.agentic/`:
 
 1. Create `.agentic/` if missing. Do not delete or overwrite existing `.agentic/` files without asking.
-2. Copy (do not move/delete) root `spec/` → `.agentic/spec/`, root `state.md` → `.agentic/state.md`, root `implementation-plan.md` → `.agentic/implementation-plan.md` when those targets are absent. If a target already exists, skip that item and say so.
-3. For each `development-tracker/NN - Name/` (or similar), copy into `.agentic/phases/NN-kebab-name/` when that destination is absent. Translate spaces to hyphens; lowercase the slug.
+2. Merge at **file** granularity (not whole directories). Map root `spec/` → `.agentic/spec/`, root `state.md` → `.agentic/state.md`, root `implementation-plan.md` → `.agentic/implementation-plan.md`. For each legacy file: copy when the same relative path under `.agentic/` is absent; if that path already exists, list it as skipped and **ask** which copy wins before overwriting. Never skip the rest of a folder just because the folder (or some files in it) already exist — e.g. root `spec/07-architecture.md` must still be considered even when `.agentic/spec/` was created earlier.
+3. For each `development-tracker/NN - Name/` (or similar), map into `.agentic/phases/NN-kebab-name/` (spaces → hyphens; lowercase slug). Copy each file the same way: absent → copy; present → list skipped and ask which wins. Do not skip an entire phase folder because the destination directory exists.
 4. Update `.agentic/state.md` **Phases** / **Active phase** to the new paths. Update root `AGENTS.md` to point at `.agentic/`.
-5. Leave the old files in place until the user confirms they can remove them. Never silently delete.
+5. Leave the old files in place until the user confirms they can remove them. Never silently delete. Tell the user which paths were copied, which were skipped, and any conflicts awaiting a choice.
 
 Prefer running this from `/adopt-project` when adopting, or when any skill detects the old layout at start.

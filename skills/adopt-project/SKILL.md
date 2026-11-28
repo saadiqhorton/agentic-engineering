@@ -67,10 +67,10 @@ Also note the apparent stack, app entrypoints, and whether there is a UI (CSS, d
 If inventory found root `spec/` / `state.md` / `implementation-plan.md` or `development-tracker/` (or `development tracker/`), **ask** to migrate into `.agentic/` using the rules in `assets/layout.md`:
 
 1. Create `.agentic/` if missing.
-2. **Copy** (do not move or delete) into place only when the destination is absent: root `spec/` → `.agentic/spec/`, root `state.md` → `.agentic/state.md`, root `implementation-plan.md` → `.agentic/implementation-plan.md`.
-3. For each legacy phase folder, copy into `.agentic/phases/NN-kebab-slug/` when that destination is absent (spaces → hyphens; lowercase slug).
+2. Merge at **file** granularity (not whole directories). For each file under root `spec/` → `.agentic/spec/`, and for root `state.md` / `implementation-plan.md` → the matching `.agentic/` paths: **copy** when the same relative path is absent; if it already exists, **list it as skipped** and **ask** which copy wins before overwriting. Do not leave remaining root `spec/` files behind just because `.agentic/spec/` (or some files in it) already exist.
+3. For each legacy phase folder, map into `.agentic/phases/NN-kebab-slug/` (spaces → hyphens; lowercase slug) and merge files the same way — absent → copy; present → list skipped and ask which wins. Do not skip an entire phase because the destination directory exists.
 4. Refresh **Phases** / **Active phase** in `.agentic/state.md` to the new relative paths.
-5. Leave the old paths in place until the user confirms removal. Never silently delete or overwrite.
+5. Leave the old paths in place until the user confirms removal. Never silently delete. Report copied paths, skipped paths, and open conflicts.
 
 If they decline migration, continue writing new files under `.agentic/` and note that both layouts may coexist until they migrate.
 

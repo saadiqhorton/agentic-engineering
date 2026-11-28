@@ -40,7 +40,9 @@ All notable changes to this project are documented here. The format follows
 - After upgrading from 0.3.0, root `spec/` and `state.md` are no longer read by
   any skill. Run `/adopt-project` (or the migration steps in `assets/layout.md`)
   to move root `spec/`, `state.md`, and any `development-tracker/` phases under
-  `.agentic/`; nothing is deleted automatically.
+  `.agentic/`; nothing is deleted automatically. Migration merges at **file**
+  granularity (copy when absent; list skips and ask which wins on conflict) so
+  a pre-existing `.agentic/spec/` does not strand remaining root `spec/` files.
 
 ## [0.3.0] - 2026-11-28
 
