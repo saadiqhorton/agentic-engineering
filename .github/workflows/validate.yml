@@ -23,8 +23,11 @@ jobs:
       - name: Validate each skill with the Agent Skills reference validator
         run: |
           for d in skills/*/; do agentskills validate "$d"; done
-      - name: install.sh dry run
-        run: ./install.sh --dry-run --target agents --target claude --target cline --target kiro
+      - name: install.sh help and dry run
+        run: |
+          ./install.sh --help
+          ./install.sh --list
+          ./install.sh --dry-run --target agents --target claude --target cline --target kiro --target opencode --target pi --target amp --target copilot
 
   claude-plugin:
     runs-on: ubuntu-latest

@@ -16,9 +16,16 @@ First public release.
 - Pluggable ticket backends (`local`, `linear`, `github`) chosen once in
   `.agentic/config.md`, plus the `ticket-sync` skill to move tickets between backends.
 - Install support: Agent Plugins `plugin.json`, Claude Code plugin + marketplace,
-  Cursor plugin, Gemini CLI extension, Codex marketplace entry, and an `install.sh`
-  that copies the skills into user-level skill folders of detected agents.
-- CI that validates every `SKILL.md`, the JSON manifests, and version consistency.
+  Cursor plugin, Gemini CLI extension, Codex marketplace entry, a Pi package
+  manifest in `package.json` (`pi.skills`, `pi-package` keyword), and an
+  `install.sh` that copies the skills into user-level or project skill folders
+  of detected agents (targets: agents, claude, cline, kiro, opencode, pi, amp,
+  copilot). `install.sh` accepts `--dry-run`, `--force`, `--target`, `--project`,
+  `--ref`, `--list`, and `--help`; it can also be piped from GitHub
+  (`curl …/install.sh | bash -s -- <flags>`). `--help` prints the same options,
+  defaults, paths, and examples as the README.
+- CI that validates every `SKILL.md`, the JSON manifests (including the Pi
+  package.json), version consistency, and `install.sh --help` / dry-run.
 
 ### Changed
 - Each skill bundles the templates it reads in its own `assets/` folder, so a skill

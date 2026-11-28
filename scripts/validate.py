@@ -7,7 +7,7 @@ Checks:
   * bundled skill assets are in sync with ./assets (scripts/sync-skill-assets.sh --check)
   * all JSON manifests parse; root plugin.json validates against the vendored Agent Plugins schema
   * Claude marketplace.json and Codex marketplace.json have their required fields
-  * every manifest carries the same version as CHANGELOG.md's newest release
+  * package.json declares the Pi package (pi.skills, pi-package keyword)\n  * every manifest carries the same version as CHANGELOG.md's newest release
 Exit code 1 on any failure.
 """
 import json, re, subprocess, sys
@@ -87,9 +87,15 @@ cl = (ROOT / "CHANGELOG.md").read_text()
 m = re.search(r"^## \[(\d+\.\d+\.\d+)\]", cl, re.M)
 latest = m.group(1) if m else None
 if not latest: err("CHANGELOG.md has no '## [x.y.z]' heading")
+pkgjs = load("package.json")
+if pkgjs.get("name") != "agentic-engineering": err("package.json: name must be agentic-engineering")
+if pkgjs.get("pi", {}).get("skills") != ["./skills"]: err("package.json: pi.skills must be [\"./skills\"]")
+if "pi-package" not in pkgjs.get("keywords", []): err("package.json: keywords should include pi-package")
+ok("package.json pi manifest present")
 versions = {"plugin.json":plugin.get("version"),".claude-plugin/plugin.json":claude.get("version"),
             ".cursor-plugin/plugin.json":cursor.get("version"),"gemini-extension.json":gemini.get("version"),
-            ".claude-plugin/marketplace.json metadata":cmkt.get("metadata",{}).get("version"),"CHANGELOG.md":latest}
+            ".claude-plugin/marketplace.json metadata":cmkt.get("metadata",{}).get("version"),
+            "package.json":pkgjs.get("version"),"CHANGELOG.md":latest}
 if len(set(versions.values())) != 1: err(f"version mismatch: {versions}")
 else: ok(f"all versions = {latest}")
 
