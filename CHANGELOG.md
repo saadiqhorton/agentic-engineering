@@ -19,13 +19,20 @@ First public release.
   Cursor plugin, Gemini CLI extension, Codex marketplace entry, a Pi package
   manifest in `package.json` (`pi.skills`, `pi-package` keyword), and an
   `install.sh` that copies the skills into user-level or project skill folders
-  of detected agents (targets: agents, claude, cline, kiro, opencode, pi, amp,
-  copilot). `install.sh` accepts `--dry-run`, `--force`, `--target`, `--project`,
-  `--ref`, `--list`, and `--help`; it can also be piped from GitHub
-  (`curl …/install.sh | bash -s -- <flags>`). `--help` prints the same options,
-  defaults, paths, and examples as the README.
+  of detected agents (targets: agents, claude, cursor, cline, kiro, opencode,
+  pi, amp, copilot, gemini, windsurf). `install.sh` accepts `--dry-run`,
+  `--force`, `--target` (including `all`), `--project [DIR]` (DIR defaults to
+  the current working directory), `--scope user|project`, `--ref`, `--list`,
+  and `--help`; it can also be piped from GitHub
+  (`curl …/install.sh | bash -s -- <flags>`). The default remains user-scope
+  when neither `--project` nor `--scope project` is passed. `--help` prints
+  the same options, defaults, paths, and examples as the README. Project-scope
+  paths follow each harness's official docs, including Copilot's
+  `DIR/.github/skills`, Cursor's `DIR/.cursor/skills`, Gemini CLI's
+  `DIR/.gemini/skills`, and Windsurf/Devin's `DIR/.devin/skills`.
 - CI that validates every `SKILL.md`, the JSON manifests (including the Pi
-  package.json), version consistency, and `install.sh --help` / dry-run.
+  package.json), version consistency, and `install.sh` help, dry-run, and
+  project-scope path tests (`scripts/test-install.sh`).
 
 ### Changed
 - Each skill bundles the templates it reads in its own `assets/` folder, so a skill

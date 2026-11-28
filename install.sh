@@ -11,9 +11,12 @@ REF="${AGENTIC_ENGINEERING_REF:-}"
 DRY=0
 FORCE=0
 PROJECT=""
+SCOPE="user"
 TARGETS=()
 LIST=0
 CLEANUP_DIRS=()
+
+ALL_TARGETS=(agents claude cursor cline kiro opencode pi amp copilot gemini windsurf)
 
 usage() {
   cat <<'HELP'
@@ -28,6 +31,15 @@ unless you pass --ref, which fetches that git ref instead. When the script is
 piped (curl | bash) and no local skills/ folder is available, the installer
 clones the repo (see --ref and AGENTIC_ENGINEERING_REPO).
 
+Scope:
+  The default is user-scope (folders under $HOME), which keeps existing
+  behavior. Pass --project or --scope project to install into a repository
+  instead of your home directory, so these skills are not copied into your
+  global skills folder. When --project is given with no directory, the
+  current working directory is used. Prefer project-scope inside a git repo,
+  and commit the installed skill folders so the team shares them (do not
+  gitignore them).
+
 Options:
 
   Option            Default                         Description
@@ -39,12 +51,19 @@ Options:
                                                     flag, existing folders are
                                                     skipped (safe to re-run).
   --target NAME     detected agents, or `agents`    Install only this target
-                    when --project is set           (repeatable). Values: agents,
-                                                    claude, cline, kiro, opencode,
-                                                    pi, amp, copilot.
-  --project DIR     unset (user-scope, $HOME)       Project-scope install into
+                    when project-scope is set       (repeatable). Values: agents,
+                                                    claude, cursor, cline, kiro,
+                                                    opencode, pi, amp, copilot,
+                                                    gemini, windsurf, or `all`.
+  --project [DIR]   unset (user-scope, $HOME)       Project-scope install into
                                                     DIR instead of your home
-                                                    directory. See the path table.
+                                                    directory. DIR defaults to
+                                                    the current working directory
+                                                    when omitted. Same as
+                                                    --scope project.
+  --scope SCOPE     user                            `user` (home directory) or
+                                                    `project` (repo-local). 
+                                                    --project implies project.
   --ref REF         unset; when a clone is          Install skills from this git
                     required, main                  branch, tag, or commit. Also
                                                     settable with
@@ -52,7 +71,8 @@ Options:
                                                     flag wins if both are set).
   --list            off                             Print each target and the
                                                     folder it would use, then
-                                                    exit. Honors --project.
+                                                    exit. Honors --project and
+                                                    --scope.
 
 Environment:
 
@@ -67,40 +87,56 @@ Targets and install paths (user-scope, then project-scope with --project DIR):
 
   Target    User-scope path                Project-scope path (--project DIR)
   agents    ~/.agents/skills               DIR/.agents/skills
-            Codex, Cursor, Copilot, OpenCode, Amp, Goose, Windsurf, Gemini CLI, Pi
+            Codex, Cursor, Copilot, OpenCode, Amp, Goose, Windsurf/Devin, Gemini CLI, Pi
   claude    ~/.claude/skills               DIR/.claude/skills
-            Claude Code (also read by OpenCode, Amp, Goose)
+            Claude Code (also read by OpenCode, Amp, Goose, Cline, Cursor)
+  cursor    ~/.cursor/skills               DIR/.cursor/skills
+            Cursor (also reads .agents/skills)
   cline     ~/.cline/skills                DIR/.cline/skills
-            Cline
+            Cline (also reads DIR/.clinerules/skills and DIR/.claude/skills)
   kiro      ~/.kiro/skills                 DIR/.kiro/skills
             Kiro
   opencode  ~/.config/opencode/skills      DIR/.opencode/skills
-            OpenCode
+            OpenCode (also reads .agents/.claude compat folders)
   pi        ~/.pi/agent/skills             DIR/.pi/skills
             Pi (the user and project paths differ; this is intentional)
   amp       ~/.config/agents/skills        DIR/.agents/skills
-            Amp
-  copilot   ~/.copilot/skills              DIR/.copilot/skills
-            GitHub Copilot (project-scope still uses DIR/.copilot/skills;
-            Copilot also reads DIR/.agents/skills if you use --target agents)
+            Amp (project path is the shared .agents/skills folder)
+  copilot   ~/.copilot/skills              DIR/.github/skills
+            GitHub Copilot (project path is the official .github/skills folder;
+            Copilot also reads DIR/.agents/skills and DIR/.claude/skills)
+  gemini    ~/.gemini/skills               DIR/.gemini/skills
+            Gemini CLI (also reads .agents/skills)
+  windsurf  ~/.config/devin/skills         DIR/.devin/skills
+            Windsurf / Devin Local (also reads .agents/skills; legacy
+            project path .windsurf/skills is still read)
 
 Examples (local clone):
   ./install.sh
   ./install.sh --dry-run
   ./install.sh --dry-run --target opencode
+  ./install.sh --project
+  ./install.sh --project ~/code/my-app
   ./install.sh --project ~/code/my-app --target claude
+  ./install.sh --scope project --target cursor --target copilot
+  ./install.sh --project --target all
   ./install.sh --ref publish-v0.3.0 --force
   ./install.sh --list
-  ./install.sh --project ~/code/my-app --list
+  ./install.sh --project --list
 
 Examples (curl; flags go after bash -s --):
   curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- --dry-run
   curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- --dry-run --target opencode
+  curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- --project
   curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- --project ~/code/my-app --target claude
+  curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- --scope project --target all
   curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/publish-v0.3.0/install.sh | bash -s -- --ref publish-v0.3.0 --force
   curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- --list
+  curl -fsSL https://raw.githubusercontent.com/saadiqhorton/agentic-engineering/main/install.sh | bash -s -- --project --list
 HELP
 }
+
+is_flag() { case "${1:-}" in -*) return 0 ;; *) return 1 ;; esac; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -108,11 +144,33 @@ while [ $# -gt 0 ]; do
     --force) FORCE=1 ;;
     --target)
       shift
-      TARGETS+=("${1:?--target needs a value (agents|claude|cline|kiro|opencode|pi|amp|copilot)}")
+      TARGETS+=("${1:?--target needs a value (agents|claude|cursor|cline|kiro|opencode|pi|amp|copilot|gemini|windsurf|all)}")
       ;;
     --project)
+      if [ $# -ge 2 ] && ! is_flag "$2" && [ -n "$2" ]; then
+        shift
+        PROJECT="$1"
+      else
+        PROJECT="."
+      fi
+      SCOPE="project"
+      ;;
+    --scope)
       shift
-      PROJECT="${1:?--project needs a directory}"
+      case "${1:-}" in
+        user)
+          SCOPE="user"
+          PROJECT=""
+          ;;
+        project)
+          SCOPE="project"
+          if [ -z "$PROJECT" ]; then PROJECT="."; fi
+          ;;
+        *)
+          echo "unknown --scope: ${1:-} (use user|project)" >&2
+          exit 2
+          ;;
+      esac
       ;;
     --ref)
       shift
@@ -129,9 +187,14 @@ while [ $# -gt 0 ]; do
   shift
 done
 
+# If --scope project was set (or --project), resolve the project directory.
+if [ "$SCOPE" = "project" ]; then
+  if [ -z "$PROJECT" ]; then PROJECT="."; fi
+fi
+
 dir_for() {
   local base
-  if [ -n "${PROJECT}" ]; then
+  if [ "$SCOPE" = "project" ]; then
     base="$PROJECT"
   else
     base="$HOME"
@@ -139,27 +202,39 @@ dir_for() {
   case "$1" in
     agents)   echo "$base/.agents/skills" ;;
     claude)   echo "$base/.claude/skills" ;;
+    cursor)   echo "$base/.cursor/skills" ;;
     cline)    echo "$base/.cline/skills" ;;
     kiro)     echo "$base/.kiro/skills" ;;
     opencode)
-      if [ -n "$PROJECT" ]; then echo "$base/.opencode/skills"
+      if [ "$SCOPE" = "project" ]; then echo "$base/.opencode/skills"
       else echo "$base/.config/opencode/skills"; fi ;;
     pi)
-      if [ -n "$PROJECT" ]; then echo "$base/.pi/skills"
+      if [ "$SCOPE" = "project" ]; then echo "$base/.pi/skills"
       else echo "$base/.pi/agent/skills"; fi ;;
     amp)
-      if [ -n "$PROJECT" ]; then echo "$base/.agents/skills"
+      if [ "$SCOPE" = "project" ]; then echo "$base/.agents/skills"
       else echo "$base/.config/agents/skills"; fi ;;
-    copilot)  echo "$base/.copilot/skills" ;;
+    copilot)
+      if [ "$SCOPE" = "project" ]; then echo "$base/.github/skills"
+      else echo "$base/.copilot/skills"; fi ;;
+    gemini)   echo "$base/.gemini/skills" ;;
+    windsurf)
+      if [ "$SCOPE" = "project" ]; then echo "$base/.devin/skills"
+      else echo "$base/.config/devin/skills"; fi ;;
     *)
-      echo "unknown target: $1 (use agents|claude|cline|kiro|opencode|pi|amp|copilot)" >&2
+      echo "unknown target: $1 (use agents|claude|cursor|cline|kiro|opencode|pi|amp|copilot|gemini|windsurf|all)" >&2
       return 1
       ;;
   esac
 }
 
 if [ "$LIST" = 1 ]; then
-  for t in agents claude cline kiro opencode pi amp copilot; do
+  # Absolutize for --list when the directory already exists, so the printed
+  # paths are easier to read. Missing dirs stay as given.
+  if [ "$SCOPE" = "project" ] && [ -d "$PROJECT" ]; then
+    PROJECT="$(cd "$PROJECT" && pwd)"
+  fi
+  for t in "${ALL_TARGETS[@]}"; do
     printf '%-8s %s\n' "$t" "$(dir_for "$t")"
   done
   exit 0
@@ -169,9 +244,9 @@ has() { command -v "$1" >/dev/null 2>&1; }
 
 detect() {
   local found=()
-  if has codex || has cursor || has agent || has goose || has gemini || has windsurf \
+  if has codex || has cursor || has agent || has goose || has gemini || has windsurf || has devin \
      || [ -d "$HOME/.codex" ] || [ -d "$HOME/.cursor" ] || [ -d "$HOME/.config/goose" ] || [ -d "$HOME/.gemini" ] \
-     || [ -d "$HOME/.codeium/windsurf" ] || [ -d "$HOME/.agents" ]; then found+=(agents); fi
+     || [ -d "$HOME/.codeium/windsurf" ] || [ -d "$HOME/.config/devin" ] || [ -d "$HOME/.agents" ]; then found+=(agents); fi
   if has claude || [ -d "$HOME/.claude" ]; then found+=(claude); fi
   if has cline || [ -d "$HOME/.cline" ]; then found+=(cline); fi
   if has kiro || has kiro-cli || [ -d "$HOME/.kiro" ]; then found+=(kiro); fi
@@ -179,6 +254,9 @@ detect() {
   if has pi || [ -d "$HOME/.pi" ]; then found+=(pi); fi
   if has amp || [ -d "$HOME/.config/amp" ] || [ -d "$HOME/.config/agents" ]; then found+=(amp); fi
   if has copilot || [ -d "$HOME/.copilot" ]; then found+=(copilot); fi
+  if has gemini || [ -d "$HOME/.gemini" ]; then found+=(gemini); fi
+  if has cursor || [ -d "$HOME/.cursor" ]; then found+=(cursor); fi
+  if has windsurf || has devin || [ -d "$HOME/.config/devin" ] || [ -d "$HOME/.codeium/windsurf" ]; then found+=(windsurf); fi
   printf '%s\n' "${found[@]:-}"
 }
 
@@ -239,30 +317,74 @@ if [ ! -d "$SRC" ]; then
   exit 1
 fi
 
+expand_targets() {
+  local t out=()
+  for t in "$@"; do
+    if [ "$t" = "all" ]; then
+      out+=("${ALL_TARGETS[@]}")
+    else
+      out+=("$t")
+    fi
+  done
+  printf '%s\n' "${out[@]}"
+}
+
 if [ ${#TARGETS[@]} -eq 0 ]; then
-  if [ -n "$PROJECT" ]; then
+  if [ "$SCOPE" = "project" ]; then
     TARGETS=(agents)
   else
     while IFS= read -r t; do
       [ -n "$t" ] && TARGETS+=("$t")
     done < <(detect)
   fi
+else
+  _expanded=()
+  while IFS= read -r t; do
+    [ -n "$t" ] && _expanded+=("$t")
+  done < <(expand_targets "${TARGETS[@]}")
+  TARGETS=("${_expanded[@]}")
+  unset _expanded
 fi
 if [ ${#TARGETS[@]} -eq 0 ]; then
-  echo "No supported agent detected. Re-run with --target agents|claude|cline|kiro|opencode|pi|amp|copilot (see --help)." >&2
+  echo "No supported agent detected. Re-run with --target agents|claude|cursor|cline|kiro|opencode|pi|amp|copilot|gemini|windsurf|all (see --help)." >&2
   exit 1
 fi
 
-# Absolutize --project when the directory exists; otherwise keep it as given
-# (mkdir -p will create dest folders).
-if [ -n "$PROJECT" ] && [ -d "$PROJECT" ]; then
-  PROJECT="$(cd "$PROJECT" && pwd)"
+# Resolve --project to an absolute path. Existing directories are cd'd into;
+# missing ones are resolved relative to the current working directory so
+# mkdir -p later creates them under the intended parent.
+if [ "$SCOPE" = "project" ]; then
+  if [ -d "$PROJECT" ]; then
+    PROJECT="$(cd "$PROJECT" && pwd)"
+  else
+    case "$PROJECT" in
+      /*) ;;
+      *) PROJECT="$(pwd)/$PROJECT" ;;
+    esac
+  fi
 fi
 
 installed=0
 skipped=0
+# Remember destinations already written in this run so overlapping targets
+# (amp and agents both use DIR/.agents/skills at project scope) do not
+# skip-or-reinstall the same folders. Uses a newline-separated list so the
+# script stays compatible with Bash 3.2 (no associative arrays).
+SEEN_DESTS=""
 for t in "${TARGETS[@]}"; do
   dest="$(dir_for "$t")"
+  already=""
+  while IFS= read -r seen; do
+    [ "$seen" = "$dest" ] && already="$t" && break
+  done <<EOF
+$SEEN_DESTS
+EOF
+  if [ -n "$already" ]; then
+    echo "== $t -> $dest (already installed in this run)"
+    continue
+  fi
+  SEEN_DESTS="${SEEN_DESTS}${dest}
+"
   echo "== $t -> $dest"
   for skill in "$SRC"/*/; do
     name="$(basename "$skill")"
