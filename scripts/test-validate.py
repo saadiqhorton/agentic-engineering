@@ -210,7 +210,8 @@ def main():
     layout_text = layout.read_text()
     check(
         "layout.md notes the source-video 05-review-video.md skeleton",
-        "05-review-video.md" in layout_text and "source video" in layout_text.lower(),
+        "05-review-video.md" in layout_text
+        and ("source video" in layout_text.lower() or "source-video" in layout_text.lower()),
     )
     check(
         "KEEP_FILENAME_RE does not match source-video provenance",
@@ -247,6 +248,36 @@ def main():
         )
     finally:
         skill.write_text(skill_orig)
+
+    try:
+        skill.write_text(skill_orig + "\n.agentic/spec/01-data-and-sync.md\n")
+        r = run_validate()
+        combined = (r.stdout or "") + (r.stderr or "")
+        check("consumer 01-data-and-sync.md path subprocess exits 1", r.returncode == 1)
+        assert_clean_fail("consumer 01-data-and-sync.md path", combined)
+        check(
+            "consumer 01-data-and-sync.md path names spec-grill",
+            "spec-grill/SKILL.md" in combined and "01-data-and-sync.md" in combined,
+        )
+    finally:
+        skill.write_text(skill_orig)
+
+    grill_text = skill_orig
+    check(
+        "spec-grill lists always-present 00, 06, 07, 08",
+        all(p in grill_text for p in validate.ALWAYS_PRESENT),
+    )
+    check(
+        "spec-grill does not list source-video extras as consumer paths",
+        all(p not in grill_text for p in validate.SOURCE_VIDEO_EXTRA_PATHS),
+    )
+    check(
+        "00-overview does not hard-link source-video extras",
+        all(
+            p not in (validate.ROOT / "assets/spec/00-overview.md").read_text()
+            for p in validate.SOURCE_VIDEO_EXTRA_PATHS
+        ),
+    )
 
     print("all validate.py helper tests passed")
 

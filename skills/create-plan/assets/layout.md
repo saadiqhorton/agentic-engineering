@@ -10,11 +10,11 @@ AGENTS.md                          # repo root — points agents at .agentic/
   config.md                        # ticket backend: local | linear | github
   state.md                         # primary ledger + Phases index + Active phase
   spec/                            # initial-phase product specs
-    00-overview.md
-    …
-    05-<kebab-slug>.md             # this project's specific feature area
-    06-ui-design.md
-    …
+    00-overview.md                 # always
+    01-<kebab-slug>.md             # extra; only if that work exists
+    06-ui-design.md                # always
+    07-architecture.md             # always
+    08-milestones.md               # always
   implementation-plan.md           # optional; initial create-plan output
   phases/
     NN-short-name/                 # filesystem-friendly: digits, hyphen, [a-z0-9-] only
@@ -39,24 +39,34 @@ AGENTS.md                          # repo root — points agents at .agentic/
 
 Specs under `.agentic/spec/` (and a phase `spec/`) use `NN-kebab-slug.md`. The slug and the H1 title name **this project's** work in that file.
 
-**Stable concern files** (domain categories, not a demo product). Keep these names when that is the concern in the file:
+**Always present** (every project, these four names):
 
 | File | Role |
 | --- | --- |
 | `00-overview.md` | Product, use cases, constraints |
-| `01-data-and-sync.md` | Data and sync |
-| `02-agent-and-tools.md` | Agent and tools |
-| `03-memory-and-context.md` | Memory and context |
-| `04-commands-and-skills.md` | Commands and skills |
 | `06-ui-design.md` | Design language (`design-principles` writes here) |
 | `07-architecture.md` | Architecture |
 | `08-milestones.md` | Milestones |
 
-Skip a concern file when that concern does not exist in this project (especially on `/adopt-project`). Do not invent a feature to fill a slot.
+`06-ui-design.md` may stay a short placeholder until there are reference images or an existing UI.
 
-**Slot 05** is this project's specific feature area. Write it as `.agentic/spec/05-<kebab-slug>.md` from the work the file specifies (for example `05-checkout.md` for checkout). Copy the body from `assets/spec/05-specific-feature.md`. The project's filename is the project's slug.
+**Extra specs** are generated only when this project actually has that work. Write `.agentic/spec/NN-kebab-slug.md` with a matching H1, both taken from the work. Use the lowest unused `NN` that is not `00`, `06`, `07`, or `08` (so extras are typically `01`–`05`, then `09`…). Copy section structure from `assets/spec/extra.md`. Do not invent a file to fill a slot. Do not copy a source-video extra filename unless that slug is this project's actual work.
 
-**Source-video example.** The source video this plugin was developed from (a YouTube-coach app) used `05-review-video.md` for a `/review-video` command. That origin is real. It is the example of this slot, not a filename to copy into other repos. A consumer project gets `05-review-video.md` only when that project's feature is actually review-video.
+**Source-video tree.** This plugin was developed from a YouTube-coach app whose spec tree was:
+
+```text
+00-overview.md
+01-data-and-sync.md
+02-agent-and-tools.md
+03-memory-and-context.md
+04-commands-and-skills.md
+05-review-video.md
+06-ui-design.md
+07-architecture.md
+08-milestones.md
+```
+
+That origin is real. `00`, `06`, `07`, and `08` are the always-present set above. The others (`01-data-and-sync`, `02-agent-and-tools`, `03-memory-and-context`, `04-commands-and-skills`, `05-review-video`) are example extras from that app, not filenames to copy into other repos.
 
 If a spec's filename or H1 does not describe its body, **rename** it using the steps below. Name the file for the work.
 

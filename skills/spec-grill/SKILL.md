@@ -32,15 +32,12 @@ If the user already pasted a brief, use that as the starting material. If they h
 
 ## What to write
 
-Create or update these files. Start from the templates in this skill's bundled `assets/` (`assets/AGENTS.md` and `assets/spec/`). Spec filenames are `NN-kebab-slug.md` named for **this project's** work (see `assets/layout.md`).
+Start from the templates in this skill's bundled `assets/` (`assets/AGENTS.md` and `assets/spec/`). Spec filenames follow `assets/layout.md`.
+
+**Always create or update these four specs** (every project), plus root `AGENTS.md` and `.agentic/config.md` if new:
 
 ```text
 .agentic/spec/00-overview.md
-.agentic/spec/01-data-and-sync.md
-.agentic/spec/02-agent-and-tools.md
-.agentic/spec/03-memory-and-context.md
-.agentic/spec/04-commands-and-skills.md
-.agentic/spec/05-<kebab-slug>.md   # this project's specific feature area
 .agentic/spec/06-ui-design.md
 .agentic/spec/07-architecture.md
 .agentic/spec/08-milestones.md
@@ -48,8 +45,10 @@ AGENTS.md                         # repo root
 .agentic/config.md                # ticket backend (if new)
 ```
 
+**Extra specs** only when the interview produced work those four files do not cover. Write `.agentic/spec/NN-kebab-slug.md` with a matching H1, both taken from that work. Use the lowest unused `NN` that is not `00`, `06`, `07`, or `08`. Copy section structure from `assets/spec/extra.md` (or from a source-video example outline under `assets/spec/` when the concern matches). Do not create `01-data-and-sync.md`, `02-agent-and-tools.md`, `03-memory-and-context.md`, `04-commands-and-skills.md`, or `05-review-video.md` unless that slug is this project's actual work. Do not create a `05-*` file just to fill a slot. The source-video tree is documented in `assets/layout.md`.
+
 - Keep each file concise and complete enough that a later agent can implement from it.
-- Slot `05` is the specific feature area. Copy the body from `assets/spec/05-specific-feature.md` into `.agentic/spec/05-<kebab-slug>.md`, where the slug and H1 name the work this file actually specifies. Skip slot `05` when there is no extra feature area. The source video's example of this slot was `05-review-video.md` (see `assets/layout.md`); write this project's file from this project's feature. Generic concern files (`00-overview` through `04-commands-and-skills`, `06-ui-design`, `07-architecture`, `08-milestones`) keep those names because they are domain categories.
+- In `00-overview.md`, point at the always-present specs and at each extra spec you actually wrote. Do not list files this project does not have.
 - If an existing spec's filename or H1 does not describe its body, **rename** it using the steps in `assets/layout.md`. Update the ledger, plan, `AGENTS.md`, and cross-links. Name the file for the work; do not leave a misleading path in place.
 - `06-ui-design.md` can stay a short placeholder if design work will be done with the `design-principles` skill (reference images). Do not invent a visual language here just to fill the file.
 - `AGENTS.md` is project-level guidance at the **repo root**. Point it at `.agentic/` (ledger, specs, Active phase). Use the template; put in only rules the user approved.
