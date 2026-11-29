@@ -12,6 +12,7 @@ AGENTS.md                          # repo root — points agents at .agentic/
   spec/                            # initial-phase product specs
     00-overview.md
     …
+    05-<kebab-slug>.md             # this project's specific feature area
     06-ui-design.md
     …
   implementation-plan.md           # optional; initial create-plan output
@@ -33,6 +34,44 @@ AGENTS.md                          # repo root — points agents at .agentic/
 | Design language | `.agentic/spec/06-ui-design.md` |
 | Later phases | `.agentic/phases/NN-short-name/` |
 | Root agent guidance | `AGENTS.md` (repo root) |
+
+## Spec filenames
+
+Specs under `.agentic/spec/` (and a phase `spec/`) use `NN-kebab-slug.md`. The slug and the H1 title name **this project's** work in that file.
+
+**Stable concern files** (domain categories, not a demo product). Keep these names when that is the concern in the file:
+
+| File | Role |
+| --- | --- |
+| `00-overview.md` | Product, use cases, constraints |
+| `01-data-and-sync.md` | Data and sync |
+| `02-agent-and-tools.md` | Agent and tools |
+| `03-memory-and-context.md` | Memory and context |
+| `04-commands-and-skills.md` | Commands and skills |
+| `06-ui-design.md` | Design language (`design-principles` writes here) |
+| `07-architecture.md` | Architecture |
+| `08-milestones.md` | Milestones |
+
+Skip a concern file when that concern does not exist in this project (especially on `/adopt-project`). Do not invent a feature to fill a slot.
+
+**Slot 05** is this project's specific feature area. Write it as `.agentic/spec/05-<kebab-slug>.md` from the work the file specifies (for example `05-checkout.md` for checkout). Copy the body from `assets/spec/05-specific-feature.md`. The project's filename is the project's slug.
+
+**Source-video example.** The source video this plugin was developed from (a YouTube-coach app) used `05-review-video.md` for a `/review-video` command. That origin is real. It is the example of this slot, not a filename to copy into other repos. A consumer project gets `05-review-video.md` only when that project's feature is actually review-video.
+
+If a spec's filename or H1 does not describe its body, **rename** it using the steps below. Name the file for the work.
+
+### Rename a misleading spec
+
+Use this when a copied or adopted spec path does not match its contents — for example a consumer repo still has `05-review-video.md` (or title "Review video") because it inherited the source-video example, while the body is some other feature.
+
+1. Propose `NN-kebab-slug.md` from the actual work (keep the number unless the user asked to reorder).
+2. Tell the user the old path, the new path, and that in-repo references will be updated.
+3. If the destination already exists with **different** content, stop and ask which file wins. Do not overwrite.
+4. If the destination is absent, write the body there (`git mv` when this is a git repo; otherwise copy, then remove the old path). Removing the old path after the new file exists is the rest of the rename, not a silent delete of user work.
+5. Update every in-repo reference to the old path: `.agentic/state.md`, active phase `state.md`, `.agentic/implementation-plan.md` and phase plans, root `AGENTS.md`, pointers in other spec files (especially `00-overview.md`), and ticket "specs to read" fields. Do not edit Linear or GitHub issue bodies unless the user asked.
+6. Leave requirement labels unchanged (Must / Decided / Proposed, Observed / Intended, and any others already in the file). A rename is path, title, and references only.
+
+Do not rewrite product requirements while renaming. Do not delete or overwrite unrelated project files.
 
 ## Active phase
 

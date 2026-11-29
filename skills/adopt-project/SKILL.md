@@ -99,7 +99,7 @@ Create `.agentic/spec/` if it is missing. Add only the files you have enough mat
 
 - `.agentic/spec/00-overview.md` — what the system is (observed), plus intended goals the user approved
 - `.agentic/spec/07-architecture.md` — stack, modules, boundaries, how to test/lint/build/run
-- Other numbered files (`01` data, `02` tools, `03` memory, `04` commands, `05` a specific feature area, `06` UI, `08` milestones) only when that concern actually exists in the repo or the user confirmed it
+- Other numbered files (`01` data, `02` tools, `03` memory, `04` commands, `05-<kebab-slug>` a specific feature area named for that area, `06` UI, `08` milestones) only when that concern actually exists in the repo or the user confirmed it. Spec filenames follow `assets/layout.md`: the slug and H1 name this project's work. If a spec already on disk has a filename that does not describe its body, follow the rename steps there (ask first; never overwrite a different file at the destination).
 
 Do not force all eight files. It is fine to have two or three.
 

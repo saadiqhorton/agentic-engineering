@@ -4,6 +4,27 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] - 2026-11-29
+
+### Fixed
+- The slot-05 template no longer tells other projects to keep the
+  source-video filename. `assets/spec/05-review-video.md` said to keep
+  that name unless the user asked to rename it; consumer repos then
+  wrote `05-review-video.md` whose body was unrelated work. Slot 05 in a
+  consumer project is `.agentic/spec/05-<kebab-slug>.md` (template:
+  `assets/spec/05-specific-feature.md`). The source video's example
+  skeleton was `05-review-video.md` (a YouTube-coach `/review-video`
+  command); that origin is documented in `assets/layout.md` and is not
+  copied into other repos.
+- If a copied or adopted spec name does not match its content, rename
+  it (ledger, plan, `AGENTS.md`, cross-links) using `assets/layout.md`.
+  Do not paper over a misleading name. The destination must be absent,
+  or the user chooses which copy wins.
+- `scripts/validate.py` rejects "keep this filename" language and
+  listing `.agentic/spec/05-review-video.md` as a consumer spec path.
+  Mentioning the source-video example name as origin is required in
+  `assets/layout.md`.
+
 ## [0.4.0] - 2026-11-28
 
 ### Added

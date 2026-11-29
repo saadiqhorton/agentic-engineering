@@ -21,7 +21,7 @@ Layout: ledgers and specs live under **`.agentic/`** (`assets/layout.md`). Commi
   - `linear` or `github`: after the user approves the breakdown, publish tickets to the tracker in blocker-first order, then write a thin `state.md` index of IDs. If the Linear MCP or `gh` is unavailable, degrade to `local` for this run and say so.
 
 
-Read `.agentic/spec/` (or the active phase `spec/`) and root `AGENTS.md` fully before planning. Ask the user when requirements are ambiguous. Never invent requirements.
+Read `.agentic/spec/` (or the active phase `spec/`) and root `AGENTS.md` fully before planning. Ask the user when requirements are ambiguous. Never invent requirements. If a spec's filename or H1 does not describe its body, follow the rename steps in `assets/layout.md` before citing that path on tickets, so the ledger does not lock in a leftover name.
 
 ## Prompt
 

@@ -176,6 +176,78 @@ def main():
         finally:
             mkt.write_text(mkt_orig)
 
+    check(
+        "KEEP_FILENAME_RE matches keep this filename unless",
+        bool(validate.KEEP_FILENAME_RE.search(
+            "For other projects, keep this filename unless the user asks to rename it"
+        )),
+    )
+    check(
+        "KEEP_FILENAME_RE matches keep the filename unless",
+        bool(validate.KEEP_FILENAME_RE.search(
+            "keep the filename unless the user asks to rename it"
+        )),
+    )
+    check(
+        "KEEP_FILENAME_RE matches this filename is kept",
+        bool(validate.KEEP_FILENAME_RE.search("This filename is kept. It is this project's work loop.")),
+    )
+    check(
+        "KEEP_FILENAME_RE matches Filenames follow the source video's spec tree",
+        bool(validate.KEEP_FILENAME_RE.search(
+            "Filenames follow the source video's spec tree; fill them for the current project."
+        )),
+    )
+    check(
+        "KEEP_FILENAME_RE does not match rename-guardrail wording",
+        not validate.KEEP_FILENAME_RE.search(
+            "If a spec's filename or H1 does not describe its body, rename it. "
+            "Do not add a sentence that the old filename is kept."
+        ),
+    )
+
+    layout = validate.ROOT / "assets/layout.md"
+    layout_text = layout.read_text()
+    check(
+        "layout.md notes the source-video 05-review-video.md skeleton",
+        "05-review-video.md" in layout_text and "source video" in layout_text.lower(),
+    )
+    check(
+        "KEEP_FILENAME_RE does not match source-video provenance",
+        not validate.KEEP_FILENAME_RE.search(layout_text),
+    )
+
+    skill = validate.ROOT / "skills/spec-grill/SKILL.md"
+    skill_orig = skill.read_text()
+    try:
+        skill.write_text(
+            skill_orig
+            + "\nFor other apps, keep the filename unless the user asks to rename it.\n"
+        )
+        r = run_validate()
+        combined = (r.stdout or "") + (r.stderr or "")
+        check("keep-filename instruction subprocess exits 1", r.returncode == 1)
+        assert_clean_fail("keep-filename instruction", combined)
+        check(
+            "keep-filename instruction names spec-grill",
+            "spec-grill/SKILL.md" in combined and "keep a leftover filename" in combined,
+        )
+    finally:
+        skill.write_text(skill_orig)
+
+    try:
+        skill.write_text(skill_orig + "\n.agentic/spec/05-review-video.md\n")
+        r = run_validate()
+        combined = (r.stdout or "") + (r.stderr or "")
+        check("consumer 05-review-video.md path subprocess exits 1", r.returncode == 1)
+        assert_clean_fail("consumer 05-review-video.md path", combined)
+        check(
+            "consumer 05-review-video.md path names spec-grill",
+            "spec-grill/SKILL.md" in combined and "consumer spec path" in combined,
+        )
+    finally:
+        skill.write_text(skill_orig)
+
     print("all validate.py helper tests passed")
 
 

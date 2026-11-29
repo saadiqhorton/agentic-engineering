@@ -32,7 +32,7 @@ If the user already pasted a brief, use that as the starting material. If they h
 
 ## What to write
 
-Create or update these files. Start from the templates in this skill's bundled `assets/` (`assets/AGENTS.md` and `assets/spec/`). Filenames follow the source video's spec tree; fill them for the **current** project.
+Create or update these files. Start from the templates in this skill's bundled `assets/` (`assets/AGENTS.md` and `assets/spec/`). Spec filenames are `NN-kebab-slug.md` named for **this project's** work (see `assets/layout.md`).
 
 ```text
 .agentic/spec/00-overview.md
@@ -40,7 +40,7 @@ Create or update these files. Start from the templates in this skill's bundled `
 .agentic/spec/02-agent-and-tools.md
 .agentic/spec/03-memory-and-context.md
 .agentic/spec/04-commands-and-skills.md
-.agentic/spec/05-review-video.md
+.agentic/spec/05-<kebab-slug>.md   # this project's specific feature area
 .agentic/spec/06-ui-design.md
 .agentic/spec/07-architecture.md
 .agentic/spec/08-milestones.md
@@ -49,7 +49,8 @@ AGENTS.md                         # repo root
 ```
 
 - Keep each file concise and complete enough that a later agent can implement from it.
-- `05-review-video.md` is named for a specific feature in the source video. For other apps, keep the filename unless the user asks to rename it, and write the project's equivalent specific feature area in the body.
+- Slot `05` is the specific feature area. Copy the body from `assets/spec/05-specific-feature.md` into `.agentic/spec/05-<kebab-slug>.md`, where the slug and H1 name the work this file actually specifies. Skip slot `05` when there is no extra feature area. The source video's example of this slot was `05-review-video.md` (see `assets/layout.md`); write this project's file from this project's feature. Generic concern files (`00-overview` through `04-commands-and-skills`, `06-ui-design`, `07-architecture`, `08-milestones`) keep those names because they are domain categories.
+- If an existing spec's filename or H1 does not describe its body, **rename** it using the steps in `assets/layout.md`. Update the ledger, plan, `AGENTS.md`, and cross-links. Name the file for the work; do not leave a misleading path in place.
 - `06-ui-design.md` can stay a short placeholder if design work will be done with the `design-principles` skill (reference images). Do not invent a visual language here just to fill the file.
 - `AGENTS.md` is project-level guidance at the **repo root**. Point it at `.agentic/` (ledger, specs, Active phase). Use the template; put in only rules the user approved.
 - Give agents use cases, not only feature lists. The source video's point: agents understand the app much better when you include concrete use cases.

@@ -4,6 +4,8 @@
 Checks:
   * every skills/*/SKILL.md: frontmatter parses, name == folder, name rules, description <= 1024
   * every assets/... path a SKILL.md mentions exists inside that skill's own folder
+  * spec skills do not tell consumer projects to keep a source-video
+    filename (no "keep this filename"; slot 05 is 05-<kebab-slug>.md)
   * bundled skill assets are in sync with ./assets (scripts/sync-skill-assets.sh --check)
   * all JSON manifests parse; root plugin.json validates against the vendored Agent Plugins schema
   * Claude marketplace.json and Codex marketplace.json have their required fields
@@ -60,6 +62,51 @@ def load(p):
     return load_json_object(ROOT / p, p)
 
 
+# The source video's example slot-05 file was 05-review-video.md (real origin).
+# The bug to catch is instructing *other* projects to keep that filename.
+KEEP_FILENAME_RE = re.compile(
+    r"keep (this |the )?filename unless|this filename is kept|"
+    r"Filenames follow the source video(?:'s spec tree)?",
+    re.I,
+)
+CONSUMER_REVIEW_VIDEO_PATH = ".agentic/spec/05-review-video.md"
+
+
+def check_spec_naming(root=ROOT):
+    """Fail keep-the-filename instructions; require consumer slot 05 to be a project slug."""
+    feature = root / "assets/spec/05-specific-feature.md"
+    if not feature.is_file():
+        err("assets/spec/05-specific-feature.md is missing (slot 05 template)")
+    layout = root / "assets/layout.md"
+    if layout.is_file():
+        layout_text = layout.read_text()
+        if "Rename a misleading spec" not in layout_text:
+            err("assets/layout.md must document 'Rename a misleading spec'")
+        if "05-<kebab-slug>.md" not in layout_text:
+            err("assets/layout.md must tell agents to write slot 05 as 05-<kebab-slug>.md")
+        if "05-review-video.md" not in layout_text:
+            err("assets/layout.md must note the source-video example skeleton (05-review-video.md)")
+    else:
+        err("assets/layout.md is missing")
+    grill = root / "skills/spec-grill/SKILL.md"
+    if grill.is_file():
+        if "05-<kebab-slug>.md" not in grill.read_text():
+            err("skills/spec-grill/SKILL.md must name slot 05 as 05-<kebab-slug>.md")
+    else:
+        err("skills/spec-grill/SKILL.md is missing")
+    # Skills plus canonical assets (bundled copies are covered by sync --check).
+    texts = []
+    for skill in sorted((root / "skills").glob("*/SKILL.md")):
+        texts.append((skill, skill.read_text()))
+    for path in sorted((root / "assets").rglob("*.md")):
+        texts.append((path, path.read_text()))
+    for path, text in texts:
+        rel = path.relative_to(root)
+        if KEEP_FILENAME_RE.search(text):
+            err(f"{rel}: must not instruct agents to keep a leftover filename")
+        if path.name == "SKILL.md" and CONSUMER_REVIEW_VIDEO_PATH in text:
+            err(f"{rel}: must not list {CONSUMER_REVIEW_VIDEO_PATH} as a consumer spec path")
+
 
 def main():
     # ---- skills -----------------------------------------------------------------
@@ -91,6 +138,11 @@ def main():
             if not (f.parent / ref.rstrip("/")).exists(): err(f"{f}: references {ref} which is not bundled in skills/{folder}/")
         if len(errors) == errs_before:
             ok(f"skills/{folder}/SKILL.md ({len(desc or '')} char description)")
+
+    naming_before = len(errors)
+    check_spec_naming()
+    if len(errors) == naming_before:
+        ok("spec filenames are named for this project's work")
 
     r = subprocess.run([str(ROOT / "scripts/sync-skill-assets.sh"), "--check"], capture_output=True, text=True)
     print(r.stdout.strip(), r.stderr.strip())
