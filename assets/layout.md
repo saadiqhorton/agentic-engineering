@@ -10,10 +10,11 @@ AGENTS.md                          # repo root — points agents at .agentic/
   config.md                        # ticket backend: local | linear | github
   state.md                         # primary ledger + Phases index + Active phase
   spec/                            # initial-phase product specs
-    00-overview.md
-    …
-    06-ui-design.md
-    …
+    00-overview.md                 # always
+    01-<kebab-slug>.md             # extra; only if that work exists
+    06-ui-design.md                # always
+    07-architecture.md             # always
+    08-milestones.md               # always
   implementation-plan.md           # optional; initial create-plan output
   phases/
     NN-short-name/                 # filesystem-friendly: digits, hyphen, [a-z0-9-] only
@@ -33,6 +34,56 @@ AGENTS.md                          # repo root — points agents at .agentic/
 | Design language | `.agentic/spec/06-ui-design.md` |
 | Later phases | `.agentic/phases/NN-short-name/` |
 | Root agent guidance | `AGENTS.md` (repo root) |
+
+## Spec filenames
+
+Specs under `.agentic/spec/` (and a phase `spec/`) use `NN-kebab-slug.md`. The slug and the H1 title name **this project's** work in that file.
+
+**Always present** (every project, these four names):
+
+| File | Role |
+| --- | --- |
+| `00-overview.md` | Product, use cases, constraints |
+| `06-ui-design.md` | Design language (`design-principles` writes here) |
+| `07-architecture.md` | Architecture |
+| `08-milestones.md` | Milestones |
+
+`06-ui-design.md` may stay a short placeholder until there are reference images or an existing UI.
+
+**Extra specs** are generated only when this project actually has that work. Write `.agentic/spec/NN-kebab-slug.md` with a matching H1, both taken from the work. Use the lowest unused `NN` that is not `00`, `06`, `07`, or `08` (so extras are typically `01`–`05`, then `09`…). Copy section structure from `assets/spec/extra.md`. Do not invent a file to fill a slot. Do not copy a source-video extra filename unless that slug is this project's actual work.
+
+**Source-video tree.** This plugin was developed from a YouTube-coach app whose spec tree was:
+
+```text
+00-overview.md
+01-data-and-sync.md
+02-agent-and-tools.md
+03-memory-and-context.md
+04-commands-and-skills.md
+05-review-video.md
+06-ui-design.md
+07-architecture.md
+08-milestones.md
+```
+
+That origin is real. `00`, `06`, `07`, and `08` are the always-present set above. The others (`01-data-and-sync`, `02-agent-and-tools`, `03-memory-and-context`, `04-commands-and-skills`, `05-review-video`) are example extras from that app, not filenames to copy into other repos.
+
+If a spec's filename or H1 does not describe its body, **rename** it using the steps below. Name the file for the work.
+
+### Rename a misleading spec
+
+Use this on an **existing** project when a spec path does not match its contents — for example a consumer repo still has `05-review-video.md` (or title "Review video") because it inherited the source-video example, while the body is some other feature (work loop, review, auto-merge, and similar).
+
+A rename is path, H1, and references only. Do not silently delete or overwrite user content. Do not rewrite product requirements.
+
+1. Propose `NN-kebab-slug.md` from the actual work (keep the number unless the user asked to reorder). Tell the user the old path and the new path.
+2. Search the repo for the old filename (at least `.agentic/`, root `AGENTS.md`, and `README.md`). Note every hit so step 5 can update them.
+3. If the destination already exists with **different** content, stop and ask which file wins. Do not overwrite.
+4. If the destination is absent, write the body there (`git mv` when this is a git repo; otherwise copy). Set the H1 to the new name. Remove any sentence that the old filename is kept. Leave requirement labels (Must / Decided / Proposed, Observed / Intended, and any others already in the file) and the rest of the body unchanged.
+5. Update every in-repo reference found in step 2: `.agentic/state.md`, active phase `state.md`, `.agentic/implementation-plan.md` and phase plans, root `AGENTS.md`, pointers in other spec files (especially `00-overview.md`), ticket "specs to read" fields, and README if it named the old path. Do not edit Linear or GitHub issue bodies unless the user asked.
+6. After the new file exists and references point at it, remove the old path. That is the rest of the rename, not a silent delete of user work.
+
+Do not delete or overwrite unrelated project files.
 
 ## Active phase
 

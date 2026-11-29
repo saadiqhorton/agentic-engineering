@@ -4,6 +4,8 @@
 Checks:
   * every skills/*/SKILL.md: frontmatter parses, name == folder, name rules, description <= 1024
   * every assets/... path a SKILL.md mentions exists inside that skill's own folder
+  * spec skills do not tell consumer projects to keep a source-video
+    filename (no "keep this filename"; always-present specs are 00, 06, 07, 08)
   * bundled skill assets are in sync with ./assets (scripts/sync-skill-assets.sh --check)
   * all JSON manifests parse; root plugin.json validates against the vendored Agent Plugins schema
   * Claude marketplace.json and Codex marketplace.json have their required fields
@@ -60,6 +62,80 @@ def load(p):
     return load_json_object(ROOT / p, p)
 
 
+# The source-video extra specs (01-data-and-sync … 05-review-video) are real
+# origin. The bug to catch is instructing *other* projects to copy those names.
+KEEP_FILENAME_RE = re.compile(
+    r"keep (this |the )?filename unless|this filename is kept|"
+    r"Filenames follow the source video(?:'s spec tree)?",
+    re.I,
+)
+ALWAYS_PRESENT = (
+    ".agentic/spec/00-overview.md",
+    ".agentic/spec/06-ui-design.md",
+    ".agentic/spec/07-architecture.md",
+    ".agentic/spec/08-milestones.md",
+)
+SOURCE_VIDEO_EXTRA_PATHS = (
+    ".agentic/spec/01-data-and-sync.md",
+    ".agentic/spec/02-agent-and-tools.md",
+    ".agentic/spec/03-memory-and-context.md",
+    ".agentic/spec/04-commands-and-skills.md",
+    ".agentic/spec/05-review-video.md",
+)
+
+
+def check_spec_naming(root=ROOT):
+    """Fail keep-the-filename instructions; always-present specs are 00, 06, 07, 08."""
+    extra = root / "assets/spec/extra.md"
+    if not extra.is_file():
+        err("assets/spec/extra.md is missing (extra-spec template)")
+    layout = root / "assets/layout.md"
+    if layout.is_file():
+        layout_text = layout.read_text()
+        if "Rename a misleading spec" not in layout_text:
+            err("assets/layout.md must document 'Rename a misleading spec'")
+        if "**Always present**" not in layout_text:
+            err("assets/layout.md must document the always-present spec set")
+        for name in ("00-overview.md", "06-ui-design.md", "07-architecture.md", "08-milestones.md"):
+            if name not in layout_text:
+                err(f"assets/layout.md must list always-present spec {name}")
+        if "05-review-video.md" not in layout_text:
+            err("assets/layout.md must note the source-video example skeleton (05-review-video.md)")
+        if "01-data-and-sync.md" not in layout_text:
+            err("assets/layout.md must note the source-video extra 01-data-and-sync.md")
+    else:
+        err("assets/layout.md is missing")
+    grill = root / "skills/spec-grill/SKILL.md"
+    if grill.is_file():
+        grill_text = grill.read_text()
+        for path in ALWAYS_PRESENT:
+            if path not in grill_text:
+                err(f"skills/spec-grill/SKILL.md must list always-present {path}")
+        if "NN-kebab-slug.md" not in grill_text:
+            err("skills/spec-grill/SKILL.md must tell agents to write extras as NN-kebab-slug.md")
+    else:
+        err("skills/spec-grill/SKILL.md is missing")
+    overview = root / "assets/spec/00-overview.md"
+    if overview.is_file():
+        overview_text = overview.read_text()
+        for path in SOURCE_VIDEO_EXTRA_PATHS:
+            if path in overview_text:
+                err(f"assets/spec/00-overview.md must not hard-link source-video extra {path}")
+    # Skills plus canonical assets (bundled copies are covered by sync --check).
+    texts = []
+    for skill in sorted((root / "skills").glob("*/SKILL.md")):
+        texts.append((skill, skill.read_text()))
+    for path in sorted((root / "assets").rglob("*.md")):
+        texts.append((path, path.read_text()))
+    for path, text in texts:
+        rel = path.relative_to(root)
+        if KEEP_FILENAME_RE.search(text):
+            err(f"{rel}: must not instruct agents to keep a leftover filename")
+        if path.name == "SKILL.md":
+            for video_path in SOURCE_VIDEO_EXTRA_PATHS:
+                if video_path in text:
+                    err(f"{rel}: must not list {video_path} as a consumer spec path")
+
 
 def main():
     # ---- skills -----------------------------------------------------------------
@@ -91,6 +167,11 @@ def main():
             if not (f.parent / ref.rstrip("/")).exists(): err(f"{f}: references {ref} which is not bundled in skills/{folder}/")
         if len(errors) == errs_before:
             ok(f"skills/{folder}/SKILL.md ({len(desc or '')} char description)")
+
+    naming_before = len(errors)
+    check_spec_naming()
+    if len(errors) == naming_before:
+        ok("spec filenames are named for this project's work")
 
     r = subprocess.run([str(ROOT / "scripts/sync-skill-assets.sh"), "--check"], capture_output=True, text=True)
     print(r.stdout.strip(), r.stderr.strip())

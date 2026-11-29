@@ -14,7 +14,7 @@ Plugin state lives under **`.agentic/`** (commit it). Root **`AGENTS.md`** stays
 - Never overwrite an existing file. Create a file only when it is absent. If a file already exists, merge by appending or replacing a single clearly marked block (see Idempotency). If a merge would drop user content, stop and ask.
 - Do not replace the repo's style, commands, or layout with the bundled templates. The repo wins. Templates in this skill's bundled `assets/` are a fallback when a file does not exist yet.
 - Do not invent requirements. Label every claim **Observed** (from the repo) or **Intended (ask user)**.
-- Do not write the full `.agentic/spec/00`–`08` set unless the codebase actually supports that many files. Prefer a short tree.
+- Always write `.agentic/spec/00-overview.md`, `06-ui-design.md`, `07-architecture.md`, and `08-milestones.md` when they are missing (`06` may be a placeholder). Extra specs only when that work exists, as `NN-kebab-slug.md` named from the work. Do not copy source-video extra filenames.
 - Do not start implementation tickets in this skill. After the docs are in place, recommend a baseline test run (`review-code`) before any new `implement` work. Observed bugs after adoption belong in `/fix-issues` (`.agentic/phases/NN-slug/`), not in a fake greenfield rewrite.
 - If `.agentic/state.md` and an adopted `.agentic/spec/` already look complete, say so, refresh only stale observed facts, and exit. It is safe to rerun this skill.
 - If `.agentic/config.md` already exists, keep it. Only change the ticket backend when the user asks (or send them to `/ticket-sync`).
@@ -95,13 +95,16 @@ Write `.agentic/config.md` from this skill's bundled `assets/config.md` only if 
 
 ### 4. Write a short `.agentic/spec/` tree from the code
 
-Create `.agentic/spec/` if it is missing. Add only the files you have enough material for. A common brownfield set is:
+Create `.agentic/spec/` if it is missing. Write the always-present four when they are absent (see `assets/layout.md`):
 
 - `.agentic/spec/00-overview.md` — what the system is (observed), plus intended goals the user approved
+- `.agentic/spec/06-ui-design.md` — design language, or a short placeholder if there is no UI yet
 - `.agentic/spec/07-architecture.md` — stack, modules, boundaries, how to test/lint/build/run
-- Other numbered files (`01` data, `02` tools, `03` memory, `04` commands, `05` a specific feature area, `06` UI, `08` milestones) only when that concern actually exists in the repo or the user confirmed it
+- `.agentic/spec/08-milestones.md` — what already shipped vs what is next
 
-Do not force all eight files. It is fine to have two or three.
+Extra numbered files only when that work actually exists in the repo or the user confirmed it. Name them `NN-kebab-slug.md` from the work, with a matching H1. Do not copy `01-data-and-sync.md`, `02-agent-and-tools.md`, `03-memory-and-context.md`, `04-commands-and-skills.md`, or `05-review-video.md` unless that is this project's work. If a spec already on disk has a filename that does not describe its body, follow the rename steps in `assets/layout.md` (ask first; never overwrite a different file at the destination).
+
+It is fine to have only the four always-present files.
 
 In every spec file:
 

@@ -4,6 +4,30 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] - 2026-11-29
+
+### Fixed
+- Consumer specs no longer copy the source-video tree. Every project
+  always gets `.agentic/spec/00-overview.md`, `06-ui-design.md`,
+  `07-architecture.md`, and `08-milestones.md`. Extra specs are
+  generated only when that work exists, as `NN-kebab-slug.md` named
+  from the work (`assets/spec/extra.md`). `spec-grill` no longer
+  creates `01-data-and-sync` through `05-review-video` (or a forced
+  `05-*` slot) under those names.
+- The source-video tree (including `05-review-video.md` for a
+  YouTube-coach `/review-video` command) stays documented in
+  `assets/layout.md` as origin, not as filenames to copy. The old
+  template said to keep `05-review-video.md` unless the user asked to
+  rename it; consumer repos then kept that slug for unrelated work.
+- If a copied or adopted spec name does not match its content, rename
+  it (ledger, plan, `AGENTS.md`, cross-links) using `assets/layout.md`.
+  Do not paper over a misleading name. The destination must be absent,
+  or the user chooses which copy wins.
+- `scripts/validate.py` rejects "keep this filename" language and
+  listing source-video extra paths (including
+  `.agentic/spec/05-review-video.md` and `01-data-and-sync.md`) as
+  consumer spec files. Origin notes in `layout.md` are required.
+
 ## [0.4.0] - 2026-11-28
 
 ### Added

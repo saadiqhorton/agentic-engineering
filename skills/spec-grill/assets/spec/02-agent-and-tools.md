@@ -1,6 +1,6 @@
 # 02 — Agent and tools
 
-Fill this during the spec-grill interview.
+Source-video example outline. If this project has this work, save as `.agentic/spec/NN-kebab-slug.md` named from that work, with a matching H1.
 
 ## Agent role
 
