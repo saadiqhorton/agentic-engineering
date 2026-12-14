@@ -50,33 +50,17 @@ Specs under `.agentic/spec/` (and a phase `spec/`) use `NN-kebab-slug.md`. The s
 
 `06-ui-design.md` may stay a short placeholder until there are reference images or an existing UI.
 
-**Extra specs** are generated only when this project actually has that work. Write `.agentic/spec/NN-kebab-slug.md` with a matching H1, both taken from the work. Use the lowest unused `NN` that is not `00`, `06`, `07`, or `08` (so extras are typically `01`–`05`, then `09`…). Copy section structure from `assets/spec/extra.md`. Do not invent a file to fill a slot. Do not copy a source-video extra filename unless that slug is this project's actual work.
-
-**Source-video tree.** This plugin was developed from a YouTube-coach app whose spec tree was:
-
-```text
-00-overview.md
-01-data-and-sync.md
-02-agent-and-tools.md
-03-memory-and-context.md
-04-commands-and-skills.md
-05-review-video.md
-06-ui-design.md
-07-architecture.md
-08-milestones.md
-```
-
-That origin is real. `00`, `06`, `07`, and `08` are the always-present set above. The others (`01-data-and-sync`, `02-agent-and-tools`, `03-memory-and-context`, `04-commands-and-skills`, `05-review-video`) are example extras from that app, not filenames to copy into other repos.
+**Extra specs** are generated only when this project actually has that work. Write `.agentic/spec/NN-kebab-slug.md` with a matching H1, both taken from the work. Use the lowest unused `NN` that is not `00`, `06`, `07`, or `08` (so extras are typically `01`–`05`, then `09`…). Copy section structure from `assets/spec/extra.md`. Do not invent a file to fill a slot.
 
 If a spec's filename or H1 does not describe its body, **rename** it using the steps below. Name the file for the work.
 
 ### Rename a misleading spec
 
-Use this on an **existing** project when a spec path does not match its contents — for example a consumer repo still has `05-review-video.md` (or title "Review video") because it inherited the source-video example, while the body is some other feature (work loop, review, auto-merge, and similar).
+For example, rename `02-notifications.md` if the body describes account settings.
 
 A rename is path, H1, and references only. Do not silently delete or overwrite user content. Do not rewrite product requirements.
 
-1. Propose `NN-kebab-slug.md` from the actual work (keep the number unless the user asked to reorder). Tell the user the old path and the new path.
+1. Propose `NN-kebab-slug.md` from the actual work (keep the number unless the user asked to reorder). Tell the user the old path and the new path. Wait for approval before renaming.
 2. Search the repo for the old filename (at least `.agentic/`, root `AGENTS.md`, and `README.md`). Note every hit so step 5 can update them.
 3. If the destination already exists with **different** content, stop and ask which file wins. Do not overwrite.
 4. If the destination is absent, write the body there (`git mv` when this is a git repo; otherwise copy). Set the H1 to the new name. Remove any sentence that the old filename is kept. Leave requirement labels (Must / Decided / Proposed, Observed / Intended, and any others already in the file) and the rest of the body unchanged.
@@ -85,6 +69,14 @@ A rename is path, H1, and references only. Do not silently delete or overwrite u
 
 Do not delete or overwrite unrelated project files.
 
+## Shared setup for every skill
+
+- If an existing repo has substantial code and lacks `.agentic/state.md`, suggest `/adopt-project` before starting the ledger workflow, unless you are already adopting it. Continue with requested one-off work or an explicit greenfield plan when applicable.
+- Offer the migration below when you find legacy paths. If the user declines, put new files under `.agentic/` and note that both layouts may coexist.
+- Follow the repo's existing style and commands for formatting, linting, testing, building, and running. Check agent guidance, config, manifests, and CI for those conventions. Use bundled templates as fallbacks for missing files.
+- Preserve existing Must / Decided / Proposed and Observed / Intended labels. Ask before deleting or overwriting consumer content.
+- Resolve the **Active phase** before working with specs or tickets. Follow `.agentic/config.md` and `ticket-backends.md` for ticket work.
+
 ## Active phase
 
 `.agentic/state.md` holds **Phases** and **Active phase**:
@@ -92,13 +84,13 @@ Do not delete or overwrite unrelated project files.
 - **Active phase:** `.` → use `.agentic/state.md` and `.agentic/spec/`.
 - **Active phase:** `phases/02-post-launch-fixes` → path is relative to `.agentic/`; use that folder's `state.md` and `spec/`.
 
-`implement` and `review-code` always read `.agentic/state.md` first, then the active phase ledger. Never edit an earlier phase's files when starting a new one. Phase folder names: `NN` zero-padded, then a short kebab-case slug (no spaces), for example `02-post-launch-fixes`.
+If `.agentic/state.md` exists, read it first, then read the active phase ledger. Never edit an earlier phase's files when starting a new one. Phase folder names: `NN` zero-padded, then a short kebab-case slug (no spaces), for example `02-post-launch-fixes`.
 
 ## Migration from older layouts
 
 If the repo still has any of:
 
-- repo-root `spec/` and/or `state.md`
+- repo-root `spec/`, `state.md`, or `implementation-plan.md`
 - `development-tracker/` (or `development tracker/`) phase folders
 
 **Offer** a non-destructive migration into `.agentic/`:

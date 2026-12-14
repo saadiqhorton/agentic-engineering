@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-14
+
+### Removed
+
+- Removed four app-specific spec outlines and references to the original examples from skills and templates. The plugin grew out of a YouTube-coach app whose spec tree included `01-data-and-sync`, `02-agent-and-tools`, `03-memory-and-context`, `04-commands-and-skills`, and `05-review-video`. Those names are not templates.
+
+### Changed
+
+- Centralized existing-project setup, phase selection, legacy migration, and ticket-backend rules. Both onboarding skills use one procedure to choose the backend, and `ticket-sync` handles later changes.
+- Kept the four required specs and the generic extra-spec template. CI now rejects stray spec templates, retired slugs, and references to the original video in skills and canonical assets.
+
+### Added
+
+- Added explicit-only invocation settings for `create-plan` and `implement`, including Codex policies. Documented harness support and added a compatibility wrapper for the pinned Agent Skills reference validator.
+
 ## [0.4.1] - 2026-11-29
 
 ### Fixed

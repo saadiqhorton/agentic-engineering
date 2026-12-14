@@ -206,18 +206,6 @@ def main():
         ),
     )
 
-    layout = validate.ROOT / "assets/layout.md"
-    layout_text = layout.read_text()
-    check(
-        "layout.md notes the source-video 05-review-video.md skeleton",
-        "05-review-video.md" in layout_text
-        and ("source video" in layout_text.lower() or "source-video" in layout_text.lower()),
-    )
-    check(
-        "KEEP_FILENAME_RE does not match source-video provenance",
-        not validate.KEEP_FILENAME_RE.search(layout_text),
-    )
-
     skill = validate.ROOT / "skills/spec-grill/SKILL.md"
     skill_orig = skill.read_text()
     try:
@@ -236,48 +224,61 @@ def main():
     finally:
         skill.write_text(skill_orig)
 
-    try:
-        skill.write_text(skill_orig + "\n.agentic/spec/05-review-video.md\n")
-        r = run_validate()
-        combined = (r.stdout or "") + (r.stderr or "")
-        check("consumer 05-review-video.md path subprocess exits 1", r.returncode == 1)
-        assert_clean_fail("consumer 05-review-video.md path", combined)
-        check(
-            "consumer 05-review-video.md path names spec-grill",
-            "spec-grill/SKILL.md" in combined and "consumer spec path" in combined,
-        )
-    finally:
-        skill.write_text(skill_orig)
-
-    try:
-        skill.write_text(skill_orig + "\n.agentic/spec/01-data-and-sync.md\n")
-        r = run_validate()
-        combined = (r.stdout or "") + (r.stderr or "")
-        check("consumer 01-data-and-sync.md path subprocess exits 1", r.returncode == 1)
-        assert_clean_fail("consumer 01-data-and-sync.md path", combined)
-        check(
-            "consumer 01-data-and-sync.md path names spec-grill",
-            "spec-grill/SKILL.md" in combined and "01-data-and-sync.md" in combined,
-        )
-    finally:
-        skill.write_text(skill_orig)
-
-    grill_text = skill_orig
-    check(
-        "spec-grill lists always-present 00, 06, 07, 08",
-        all(p in grill_text for p in validate.ALWAYS_PRESENT),
-    )
-    check(
-        "spec-grill does not list source-video extras as consumer paths",
-        all(p not in grill_text for p in validate.SOURCE_VIDEO_EXTRA_PATHS),
-    )
-    check(
-        "00-overview does not hard-link source-video extras",
-        all(
-            p not in (validate.ROOT / "assets/spec/00-overview.md").read_text()
-            for p in validate.SOURCE_VIDEO_EXTRA_PATHS
+    for label, path, contents, expected in [
+        (
+            "retired spec slug in a skill", skill, skill_orig + "\nSee 05-review-video.\n",
+            "skills/spec-grill/SKILL.md: must not mention retired spec slug 05-review-video",
         ),
-    )
+        (
+            "mixed-case source video in a skill", skill, skill_orig + "\nSoUrCe ViDeO\n",
+            "skills/spec-grill/SKILL.md: must not mention the source video",
+        ),
+        (
+            "non-boolean invocation flag", impl,
+            impl_orig.replace("disable-model-invocation: true", 'disable-model-invocation: "true"'),
+            "skills/implement/SKILL.md: disable-model-invocation must be a boolean",
+        ),
+        (
+            "unexpected frontmatter field", impl,
+            impl_orig.replace("disable-model-invocation: true", "unknown-field: true"),
+            "non-standard frontmatter fields ['unknown-field']",
+        ),
+    ]:
+        original = path.read_text()
+        try:
+            path.write_text(contents)
+            r = run_validate()
+            combined = r.stdout + r.stderr
+            check(f"{label} exits 1", r.returncode == 1)
+            assert_clean_fail(label, combined)
+            check(f"{label} reports the expected error", expected in combined)
+        finally:
+            path.write_text(original)
+
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        for relative in ("assets/spec", "skills/implement/assets/spec"):
+            spec = root / relative / "01-foo.md"
+            spec.parent.mkdir(parents=True)
+            spec.write_text("# Stray spec\n")
+        asset = root / "assets/spec/extra.md"
+        asset.write_text("Source Video notes. See 02-agent-and-tools.\n")
+        validate.errors.clear()
+        validate.check_spec_naming(root)
+        for relative in ("assets/spec", "skills/implement/assets/spec"):
+            check(
+                f"unexpected spec template in {relative} fails",
+                f"{relative}/01-foo.md: unexpected shipped spec template" in validate.errors,
+            )
+        check(
+            "source video in a canonical asset fails",
+            "assets/spec/extra.md: must not mention the source video" in validate.errors,
+        )
+        check(
+            "retired slug in a canonical asset fails",
+            "assets/spec/extra.md: must not mention retired spec slug 02-agent-and-tools"
+            in validate.errors,
+        )
 
     print("all validate.py helper tests passed")
 

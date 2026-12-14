@@ -5,15 +5,15 @@ description: "Migrate tickets between the local .agentic/state.md ledger and Lin
 
 # Ticket sync
 
-Move tickets between backends, or change which backend this repo uses. Read this skill's bundled `assets/ticket-backends.md` and `assets/layout.md` first, then `.agentic/config.md` if it exists.
+Move tickets between backends, or change which backend this repo uses.
+
+Before starting, follow the shared setup in `assets/layout.md` and the ticket backend in `.agentic/config.md` (`assets/ticket-backends.md`).
 
 Do not create a second live copy of the same work and leave both as source of truth. After a migration, one backend is authoritative; the active `.agentic/` `state.md` is either the ledger (`local`) or a thin index (`linear` / `github`).
 
-If you detect a legacy root `state.md` (or only a phase ledger under `development-tracker/`), offer the non-destructive migration into `.agentic/` from `layout.md` before syncing.
-
 ## Procedure
 
-1. Read `.agentic/config.md` (or treat the current backend as `local` if the file is missing). Inventory tickets already in `.agentic/state.md` (and the **Active phase** ledger if it is a `phases/…` path) and, if reachable, in Linear or GitHub.
+1. Inventory tickets already in `.agentic/state.md` (and the **Active phase** ledger if it is a `phases/…` path) and, if reachable, in Linear or GitHub.
 2. Ask once where tickets should live after this run: `local`, `linear`, or `github`. Recommend an answer (keep the current backend if they only wanted a sync; otherwise the backend they named). Confirm Linear team/project/labels/status names, or the GitHub repo, before writing.
 3. Show a short plan: how many tickets will be created, updated, or skipped (already linked). Wait for approval.
 4. Migrate, then update `.agentic/config.md` and the active `state.md`. Do not overwrite unrelated config keys or wipe **Done (existing)** / **Baseline review** / **Phases**.
@@ -22,7 +22,7 @@ If you detect a legacy root `state.md` (or only a phase ledger under `developmen
 
 If the Linear MCP is not connected, stop and say so. Do not invent issue IDs.
 
-Create one Linear issue per active-ledger ticket that does not already have a tracker ID, in blocker-first order, with description, acceptance criteria, blockers as relations (or a "Blocked by" section), spec files to read, and configured labels and team. Write the Linear IDs into the `state.md` index. Set `tickets: linear`. Leave the local ticket bodies only until the index is complete; afterwards treat Linear as the source of truth for the body, and keep the local body only as a stale copy if the user wants a backup (mark it clearly as a backup, or drop it).
+Create one Linear issue per active-ledger ticket that does not already have a tracker ID, in blocker-first order, with description, acceptance criteria, blockers as relations (or a "Blocked by" section), spec files to read, and configured labels and team. Write the Linear IDs into the `state.md` index. Set `tickets: linear`. Once the index is complete, treat Linear as the source of truth. Mark retained local ticket bodies as a backup and ask before removing them.
 
 Skip tickets that already list a Linear ID unless the user asked to update them.
 

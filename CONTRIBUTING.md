@@ -6,7 +6,7 @@
 pip install -r requirements-ci.txt
 python scripts/test-validate.py
 python scripts/validate.py
-for d in skills/*/; do agentskills validate "$d"; done
+scripts/agentskills-validate.sh
 scripts/sync-skill-assets.sh --check
 scripts/test-install.sh
 # While a branch is not on main yet:

@@ -1,8 +1,19 @@
 # Ticket backends
 
-Shared rules for `create-plan`, `implement`, `review-code`, `adopt-project`, `spec-grill`, `fix-issues`, and `ticket-sync`. Read `.agentic/config.md` before creating or moving tickets. If that file is missing, treat the backend as `local` and, on a first-time setup, ask the user once (recommended answer: `local` unless they already use Linear or GitHub Issues for this repo). Then write `.agentic/config.md` from this skill's bundled `assets/config.md`. Do not overwrite an existing config without asking. Commit `.agentic/` with the project (see `layout.md`).
+Read `.agentic/config.md` before ticket work. Use `local` when the file is missing. The same config applies to all phases.
 
-Phase folders under `.agentic/phases/` use the **same** `.agentic/config.md`. Their `state.md` is either the full local ledger for that phase or a thin index of tracker IDs, same rules as the primary `.agentic/state.md`.
+## Choose the ticket backend
+
+1. If `.agentic/config.md` already exists, use it. Direct later backend changes to `/ticket-sync`. Ask before overwriting an existing config.
+2. Ask once where tickets should live. Offer `local`, `linear`, and `github`. Recommend `local` unless the project already uses Linear or GitHub Issues, in which case recommend its existing tracker.
+3. For Linear, collect the team, optional project and labels, and status names (default to Todo, In Progress, and Done). For GitHub, confirm the `owner/repo`. Wait for the user's choice before writing.
+4. If the config is still absent, create `.agentic/config.md` from `assets/config.md` with the chosen backend and details. If the chosen tracker is unavailable, explain the fallback below and keep the user's choice in the config.
+
+## Publish and update tickets
+
+Wait for approval of the breakdown before publishing. Publish in blocker-first order and use the tracker as the source of truth for ticket bodies and status. Keep a thin index of tracker IDs in the active ledger. For local work, keep full ticket bodies, status, and review outcomes in the active ledger.
+
+If the configured tracker is unavailable, unauthorized, or a write fails, report the failure and record unpublished work or review outcomes in the local ledger for this run. Keep the configured backend so the next run can retry. Preserve tracker IDs for successful writes to avoid duplicates. For a backend migration, stop if the tracker needed for the move is unavailable.
 
 ## What we borrow from Matt Pocock's skills
 
@@ -10,15 +21,12 @@ Source: [mattpocock/skills](https://github.com/mattpocock/skills), especially `s
 
 Borrowed:
 
-- Ask once, during setup, where tickets live. Write a repo-local config file that later skills only read. His file is `docs/agents/issue-tracker.md`. Ours is `.agentic/config.md`.
 - Local markdown is a first-class option, not a failure mode.
 - The tickets are the same artifact on every backend. The backend only changes how blocking edges are stored (text in the ledger vs native blocker relations).
-- Publish in dependency order (blockers first) so real IDs exist before you link them.
 - Work the **frontier**: the next ticket whose blockers are done.
 - Pick one backend. Do not also keep a second live tracker in sync unless the user is deliberately migrating with `ticket-sync`.
-- Lead the setup question with a recommended answer.
 
-Not borrowed: his "tracer bullet" that cuts frontend and backend in one ticket. This package follows the source video: do not put frontend and backend in the same ticket.
+Keep frontend and backend work in separate tickets.
 
 ## `local`
 
@@ -35,7 +43,6 @@ Required fields when creating an issue: title, description (including acceptance
 - **create-plan:** after the user approves the breakdown, create one Linear issue per ticket in blocker-first order. Write a thin `state.md` index (local ID, Linear ID such as `ENG-123`, title, status, blockers). The Linear issue is the source of truth for the body.
 - **implement:** read the index and the Linear issue. Take the next unblocked issue, set its status to `linear.status.in_progress`, and attach the branch or PR as a link on the issue when the tool allows it.
 - **review-code:** comment the review result on the issue. On a full pass, set status to `linear.status.done`. On a failure, set it back to `linear.status.todo` (or leave it in progress if the user wants to keep the branch). Update the `state.md` index to match.
-- **Degrade:** if the Linear MCP is not connected, not authorized, or the write fails, say so, switch this run to `local`, and keep working in `state.md`. Do not silently pretend the Linear write succeeded. Leave `.agentic/config.md` as `linear` unless the user asks to change it; the next run should try the MCP again.
 
 ## `github`
 
@@ -44,7 +51,6 @@ Use the official GitHub CLI (`gh`), same as Pocock's GitHub template. Confirm `g
 - **create-plan:** `gh issue create` in blocker-first order. Body includes what to build, acceptance criteria, specs to read, and "Blocked by #N". Use native blocked-by or sub-issue relations when `gh` and the repo support them; otherwise the body is enough. Apply configured labels. Write a thin `state.md` index of issue numbers.
 - **implement:** take the next unblocked open issue, comment that work started and include the branch name, and open or link a PR with the issue reference when a PR exists.
 - **review-code:** comment the result. On a full pass, close the issue (or leave it for the merge if the user prefers). On a failure, leave it open and comment what failed. Update the `state.md` index.
-- **Degrade:** if `gh` is missing or unauthenticated, say so and use `local` for this run, same rule as Linear.
 
 ## Thin `state.md` index (linear / github)
 
