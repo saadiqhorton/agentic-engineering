@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.7.2] - 2026-12-14
+
+### Changed
+
+- The live behavior eval also runs on pull requests that touch `skills/**`, `assets/**`, `evals/**`, `install.sh`, `scripts/sync-skill-assets.sh`, or `.github/workflows/eval.yml`. Docs-only pull requests do not trigger it, fork pull requests or pull requests without the `OLLAMA_API_KEY` secret skip the job instead of failing, and newer runs cancel stale runs on the same pull request.
+
 ## [0.7.1] - 2026-12-14
 
 ### Added

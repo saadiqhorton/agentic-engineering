@@ -40,8 +40,13 @@ Codex runs with `--sandbox workspace-write` by default, which blocks writes to
 `AE_EVAL_SANDBOX=danger-full-access` (as CI does) to let it.
 
 GitHub Actions runs the live eval on demand via **Actions > eval > Run
-workflow** and when a `v*` release tag is pushed (not nightly). Set the
-repository secret `OLLAMA_API_KEY` to enable it.
+workflow**, when a `v*` release tag is pushed (not nightly), and on pull
+requests that change `skills/**`, `assets/**`, `evals/**`, `install.sh`,
+`scripts/sync-skill-assets.sh`, or `.github/workflows/eval.yml`. Docs-only
+pull requests do not trigger it. Pull requests from forks or without the
+`OLLAMA_API_KEY` secret skip the job instead of failing, and a newer run
+cancels a stale run on the same pull request. Set the repository secret
+`OLLAMA_API_KEY` to enable it.
 
 ## Version bumps
 
