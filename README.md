@@ -45,7 +45,7 @@ AGENTS.md
 | `design-principles` | Reference images / UI → `.agentic/spec/06-ui-design.md` |
 | `create-plan` | Plan + vertical-slice tickets in `.agentic/` (explicit invoke) |
 | `implement` | Next unblocked ticket in the **Active phase** (explicit invoke) |
-| `review-code` | Fresh tests (incl. regressions), then format / lint / full suite |
+| `review-code` | Review tickets awaiting review, check UI by hand before tests, and report findings for `implement` |
 | `fix-issues` | Observed bugs → new `.agentic/phases/NN-slug/` phase |
 | `ticket-sync` | Move tickets between `local`, `linear`, and `github` |
 
@@ -78,7 +78,7 @@ How you invoke a skill depends on the agent (`/name`, `/agentic-engineering:name
 ```text
 /fix-issues         # .agentic/phases/02-post-launch-fixes/
 /implement           # fresh session (Active phase ledger)
-/review-code         # regressions + format/lint/full suite
+/review-code         # hands-on UI check first, then regressions and repo checks
 ```
 
 Tickets default to `local` (`.agentic/state.md`). Choose `linear` or `github` once in `.agentic/config.md` (see [`assets/ticket-backends.md`](assets/ticket-backends.md)).

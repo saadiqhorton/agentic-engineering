@@ -7,6 +7,7 @@ linear:
   status:
     todo: Todo
     in_progress: In Progress
+    in_review: In Review
     done: Done
 github:
   repo: ""

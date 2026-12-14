@@ -9,7 +9,7 @@ Use one ticket per vertical slice. A fresh agent should be able to implement thi
 
 ## Status
 
-todo | blocked | in progress | in review | done
+`todo` | `blocked` | `in progress` | `implemented, awaiting review` | `changes requested` | `unverified` | `done`
 
 ## Blockers
 

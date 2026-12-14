@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-14
+
+### Changed
+
+- Implementation runs and records repo checks before handoff. Review starts with tickets awaiting review and checks UI changes by hand before automated tests.
+- Review reports standards and spec results, records a verdict, and routes product fixes through implementation.
+
+### Added
+
+- Added review status mappings for Linear and GitHub and validation checks for the implement and review instructions.
+
 ## [0.5.0] - 2026-12-14
 
 ### Removed

@@ -224,7 +224,40 @@ def main():
     finally:
         skill.write_text(skill_orig)
 
+    review = validate.ROOT / "skills/review-code/SKILL.md"
+    review_orig = review.read_text()
     for label, path, contents, expected in [
+        (
+            "implement missing handoff status", impl,
+            impl_orig.replace("implemented, awaiting review", "implemented"),
+            "skills/implement/SKILL.md: must include 'implemented, awaiting review'",
+        ),
+        (
+            "review missing handoff status", review,
+            review_orig.replace("implemented, awaiting review", "implemented"),
+            "skills/review-code/SKILL.md: must include 'implemented, awaiting review'",
+        ),
+        *[
+            (
+                f"review missing {section} heading", review,
+                review_orig.replace(f"### {section}\n", f"{section}\n"),
+                f"skills/review-code/SKILL.md: missing {section} section",
+            )
+            for section in ("Standards", "Spec")
+        ],
+        (
+            "review missing unverified status", review,
+            review_orig.replace("unverified", "unchecked"),
+            "skills/review-code/SKILL.md: must include 'unverified'",
+        ),
+        *[
+            (
+                f"review allows fixes: {wording}", review,
+                review_orig + f"\n{wording}\n",
+                "skills/review-code/SKILL.md: must not allow the reviewer to fix bugs",
+            )
+            for wording in ("The Reviewer may fix bugs.", "Agents may fix **clear, small bugs**.")
+        ],
         (
             "retired spec slug in a skill", skill, skill_orig + "\nSee 05-review-video.\n",
             "skills/spec-grill/SKILL.md: must not mention retired spec slug 05-review-video",

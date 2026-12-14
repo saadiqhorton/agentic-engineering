@@ -31,7 +31,7 @@ When **Active phase** is a `phases/…` path, `implement` and `review-code` read
 4. Implement only the next unblocked ticket.
 5. Update status and the handoff section before you stop.
 
-Use sub-agents and git worktrees when they help isolate implementation work. After implementation, use `review-code` to run fresh sub-agents. Have them write tests that challenge the implementation, check acceptance criteria and design principles, and run the full test suite.
+Use sub-agents and git worktrees when they help isolate implementation work. Run `review-code` in a fresh session when a ticket is `implemented, awaiting review`.
 
 ## Ticket backend
 
@@ -56,6 +56,8 @@ For brownfield repos (filled by `adopt-project`). What already works today. Do n
 - Notes:
 
 ## Tickets
+
+Statuses are `todo` | `blocked` | `in progress` | `implemented, awaiting review` | `changes requested` | `unverified` | `done`.
 
 Copy the skill's bundled `assets/ticket.md` for each ticket, or keep the table and the per-ticket sections below in sync.
 
@@ -83,4 +85,12 @@ What landed:
 
 What remains:
 
+Implementation checks (exact commands and results):
+
 Review status:
+
+### Standards
+
+### Spec
+
+Verdict:

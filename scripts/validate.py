@@ -81,6 +81,7 @@ RETIRED_SPEC_SLUGS = (
     "05-review-video",
 )
 SOURCE_VIDEO_RE = re.compile(r"source[ -]video", re.I)
+REVIEW_FIX_RE = re.compile(r"\b(?:reviewer(?:\*\*)?\s+may\s+fix|may\s+fix\s+(?:\*\*)?clear)\b", re.I)
 
 
 def check_spec_naming(root=ROOT):
@@ -163,6 +164,17 @@ def main():
         if extra: err(f"{f}: non-standard frontmatter fields {sorted(extra)}")
         for ref in sorted(set(re.findall(r"`?(assets/[A-Za-z0-9_./-]+[A-Za-z0-9_/])", text))):
             if not (f.parent / ref.rstrip("/")).exists(): err(f"{f}: references {ref} which is not bundled in skills/{folder}/")
+        body = text[m.end():]
+        if folder in {"implement", "review-code"} and "implemented, awaiting review" not in body:
+            err(f"{f}: must include 'implemented, awaiting review'")
+        if folder == "review-code":
+            for section in ("Standards", "Spec"):
+                if not re.search(rf"^#{{2,6}}[ \t]+{section}[ \t]*$", body, re.M):
+                    err(f"{f}: missing {section} section")
+            if not re.search(r"\bunverified\b", body):
+                err(f"{f}: must include 'unverified'")
+            if REVIEW_FIX_RE.search(body):
+                err(f"{f}: must not allow the reviewer to fix bugs")
         if len(errors) == errs_before:
             ok(f"skills/{folder}/SKILL.md ({len(desc or '')} char description)")
 

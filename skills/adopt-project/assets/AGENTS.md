@@ -21,7 +21,7 @@ Plugin-managed project state lives under **`.agentic/`** (commit it). See that f
 
 ## Review
 
-After a ticket is implemented, a fresh, unbiased agent should add challenging tests (including regression tests for bug tickets), check acceptance criteria and design principles, and run the full test suite — plus the repo's format and lint commands when they exist.
+Run `/review-code` in a fresh session when a ticket is `implemented, awaiting review`. Review UI changes by hand before automated tests. Reviewers can add tests as evidence. Route product fixes through `/implement`.
 
 ## Ticket backend
 
