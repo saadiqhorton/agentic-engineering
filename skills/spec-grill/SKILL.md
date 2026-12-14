@@ -17,15 +17,15 @@ If `.agentic/config.md` is missing, run **Choose the ticket backend** in `assets
 
 > This is the app I want to make using an AI agent. Help me define its constraints and requirements precisely by asking me questions and grilling me. Also recommend an answer to each question. Your goal is to create clean concise spec files required by the AI agent to create the app inside this directory.
 
-If the user already pasted a brief, use that as the starting material. If they have not, ask for one: the app's job, features and commands, important use cases, tech stack, and architecture constraints.
+Use any brief the user already gave you. If there is no brief, start the first round with what you can learn from the repo.
 
 ## Interview
 
-1. Read any existing brief, `.agentic/spec/` files (or legacy root `spec/`), or `AGENTS.md` in the project first. Do not invent requirements the user did not give or accept.
-2. Ask numbered clarifying questions that force precise constraints and requirements. Cover goals, out-of-scope work, success metrics, tech stack, architecture, platforms, data, integrations, UX, and anything still ambiguous.
-3. Recommend an answer for every question so the user can accept, edit, or reject it quickly.
-4. Wait for their answers. Do not treat your recommended answers as approved until they say so.
-5. If a later answer conflicts with an earlier one, point it out and resolve it with them before writing files.
+1. Look up facts before asking questions in each round. Check the brief, existing specs, manifests, code, docs, and `AGENTS.md`. If you can browse, check public docs for library or API capabilities, versions, limits, and platform constraints. State what you found and cite the sources. If you cannot verify a fact, say so and offer a recommendation for the user to confirm.
+2. Ask a handful of numbered questions per round, only about decisions, preferences, priorities, or intent. Ask only when the prerequisites are settled. Name the earlier answer a question builds on when the link is unclear.
+3. Start with the product's job, users, core use cases, scope, out-of-scope work, and platforms. Cover data, integrations, stack, and architecture once their prerequisites are settled. Then cover remaining UX details, success measures, and edge cases.
+4. Recommend an answer for every question. Wait for the user's answers before the next round. Treat a recommendation as approved only when the user accepts it. Point out conflicts with earlier answers and resolve them before writing files.
+5. In the last round, propose observable checks tied to use cases or requirements. Give a command and expected output, or user steps and what they see. Get the user's agreement on each check. Stop when no open questions remain.
 
 ## What to write
 
@@ -49,6 +49,7 @@ AGENTS.md                         # repo root
 - `06-ui-design.md` can stay a short placeholder if design work will be done with the `design-principles` skill (reference images). Do not invent a visual language here just to fill the file.
 - `AGENTS.md` is project-level guidance at the **repo root**. Point it at `.agentic/` (ledger, specs, Active phase). Use the template when the file is absent. Merge only user-approved additions into existing guidance.
 - Give agents concrete use cases alongside the feature list.
+- Record the agreed checks under **How we'll test this** in the overview and relevant extra specs. Use the file's requirement labels, such as **Must** or **Proposed**. Preserve existing labels.
 
 ## After writing
 

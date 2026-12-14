@@ -53,7 +53,7 @@ Also note the stack, app entrypoints, UI evidence (CSS, tokens, components, temp
 
 ### 3. Interview only on gaps and intent
 
-Ask numbered questions only about gaps. Recommend an answer to each based on the repo and wait for approval. Cover next goals, inferred commands, intended architecture, known bugs, target platforms, and conflicts between the docs and code.
+Follow the `spec-grill` interview procedure for short rounds and fact lookup before asking. Ask only about gaps and intent.
 
 If `.agentic/config.md` is missing, run **Choose the ticket backend** in `assets/ticket-backends.md` exactly once.
 
@@ -61,7 +61,7 @@ If `.agentic/config.md` is missing, run **Choose the ticket backend** in `assets
 
 Create `.agentic/spec/` if it is missing. Write the always-present four when they are absent (see `assets/layout.md`):
 
-- `.agentic/spec/00-overview.md` — what the system is (observed), plus intended goals the user approved
+- `.agentic/spec/00-overview.md` — what the system is (observed), plus intended goals the user approved. Under **How we'll test this**, record existing test commands or behavior as **Observed** and new checks as **Intended (ask user)**. Ask the user to confirm each new check in the last round.
 - `.agentic/spec/06-ui-design.md` — design language, or a short placeholder if there is no UI yet
 - `.agentic/spec/07-architecture.md` — stack, modules, boundaries, how to test/lint/build/run
 - `.agentic/spec/08-milestones.md` — what already shipped vs what is next

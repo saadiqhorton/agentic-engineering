@@ -17,6 +17,10 @@ Agents understand the app better when you give concrete use cases, not only a fe
 
 Out of scope, platforms, budget, and any hard limits the user approved.
 
+## How we'll test this
+
+- Use the spec's requirement label and name the use case or requirement. Give the agreed command and expected output, or user steps and what they see.
+
 ## Pointers
 
 Always-present specs:
