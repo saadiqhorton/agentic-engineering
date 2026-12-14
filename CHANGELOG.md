@@ -8,7 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- Added a headless behavior eval for greenfield specs, existing-repo adoption, and non-destructive legacy migration. It checks the generated files in a nightly and on-demand workflow.
+- Added a headless behavior eval for greenfield specs, existing-repo adoption, and non-destructive legacy migration. It checks the generated files in an on-demand workflow that also runs when a `v*` release tag is pushed.
 
 ## [0.7.0] - 2026-12-14
 

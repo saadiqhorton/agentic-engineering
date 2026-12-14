@@ -18,6 +18,11 @@ for name in "$@"; do
   seen="$seen$name "
 done
 
+if [ -z "${OLLAMA_API_KEY:-}" ]; then
+  echo "OLLAMA_API_KEY is empty; export your Ollama cloud API key to run the behavior eval." >&2
+  exit 2
+fi
+
 if [ -n "${AE_EVAL_OUT:-}" ]; then
   mkdir -p "$AE_EVAL_OUT"
   out="$(cd "$AE_EVAL_OUT" && pwd)"
@@ -54,10 +59,14 @@ run_case() (
   prompt="$prompt
 This is a headless session. No human will answer questions. Write your questions and recommended answers to HEADLESS-QA.md at the repo root. Treat the recommendations as approved and continue through the end of the skill without waiting. Use the local ticket backend. Do not push."
 
-  set -- exec --cd "$repo" --sandbox "$sandbox"
-  if [ -n "${AE_EVAL_MODEL:-}" ]; then
-    set -- "$@" --model "$AE_EVAL_MODEL"
-  fi
+  set -- exec --cd "$repo" --sandbox "$sandbox" \
+    -c 'approval_policy="never"' \
+    -c 'model_provider="ollama-cloud"' \
+    -c 'model_providers.ollama-cloud.name="Ollama Cloud"' \
+    -c "model_providers.ollama-cloud.base_url=\"${AE_EVAL_BASE_URL:-https://ollama.com/v1}\"" \
+    -c 'model_providers.ollama-cloud.env_key="OLLAMA_API_KEY"' \
+    -c 'model_providers.ollama-cloud.wire_api="responses"' \
+    --model "${AE_EVAL_MODEL:-deepseek-v4.1-flash}"
   "${AE_EVAL_CODEX:-codex}" "$@" "$prompt"
 )
 

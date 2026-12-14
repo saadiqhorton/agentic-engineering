@@ -26,18 +26,22 @@ checks the generated specs, adoption baseline, and preservation of existing
 files during legacy migration. Expect several minutes and usage for three
 parallel Codex sessions. API cost depends on the model and token usage.
 
-Run from the checkout with Codex CLI installed and signed in. If you use an
-`OPENAI_API_KEY`, sign in with `printf '%s\n' "$OPENAI_API_KEY" | codex login --with-api-key`
-first. Then run `evals/run.sh`. Pass fixture names to run individual cases.
-Use `AE_EVAL_CODEX` or `AE_EVAL_MODEL` to override the binary or model. The
-runner prints the output directory, which contains the session logs and repos.
+Run from the checkout with Codex CLI installed and `OLLAMA_API_KEY` exported
+with your Ollama cloud API key. The runner points Codex at Ollama's
+OpenAI-compatible API (`https://ollama.com/v1`) and runs the
+`deepseek-v4.1-flash` model by default, so no Codex login is needed. Then run
+`evals/run.sh`. Pass fixture names to run individual cases. Use `AE_EVAL_CODEX`,
+`AE_EVAL_MODEL`, or `AE_EVAL_BASE_URL` to override the binary, model, or base
+URL. The runner prints the output directory, which contains the session logs
+and repos.
 Set `AE_EVAL_OUT` to keep them at a specific location.
 Codex runs with `--sandbox workspace-write` by default, which blocks writes to
 `.git`, so adoption cannot create its branch or commit. Set
 `AE_EVAL_SANDBOX=danger-full-access` (as CI does) to let it.
 
-GitHub Actions runs the live eval nightly and on demand via **Actions > eval >
-Run workflow**. Set the repository secret `OPENAI_API_KEY` to enable it.
+GitHub Actions runs the live eval on demand via **Actions > eval > Run
+workflow** and when a `v*` release tag is pushed (not nightly). Set the
+repository secret `OLLAMA_API_KEY` to enable it.
 
 ## Version bumps
 
