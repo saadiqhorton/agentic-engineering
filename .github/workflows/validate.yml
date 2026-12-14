@@ -24,8 +24,7 @@ jobs:
           python scripts/test-validate.py
           python scripts/validate.py
       - name: Validate each skill with the Agent Skills reference validator
-        run: |
-          for d in skills/*/; do agentskills validate "$d"; done
+        run: scripts/agentskills-validate.sh
       - name: install.sh help, dry run, and project-scope tests
         env:
           # The tarball test downloads the code under test, so it does not depend

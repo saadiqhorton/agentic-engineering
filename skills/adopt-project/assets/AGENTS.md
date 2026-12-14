@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Starter project guidance for coding agents. This is a template, not a transcription: the source video showed a root `AGENTS.md` in the spec tree but did not show the file body.
+Starter project guidance for coding agents.
 
 Plugin-managed project state lives under **`.agentic/`** (commit it). See that folder's layout in the agentic-engineering skill assets (`layout.md`). This file stays at the **repo root** so harnesses find it.
 

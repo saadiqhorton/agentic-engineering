@@ -5,18 +5,18 @@ description: Start a post-launch or regression fix phase from a list of observed
 
 # Fix issues (post-launch phase)
 
-Run the **same** workflow again for observed bugs, in a **new phase folder** under `.agentic/phases/`. The source video (after the first build) showed bugs found while using the app, then a second folder with its own `spec/`, tickets, plan, and `state.md`. The exact fix prompt was not shown on camera — do not invent wording attributed to the video.
+Run the **same** workflow again for observed bugs, in a **new phase folder** under `.agentic/phases/`.
 
-This skill only scaffolds the phase and tickets. Implementation and review stay on `/implement` and `/review-code`. Layout: this skill's bundled `assets/layout.md`.
+This skill only scaffolds the phase and tickets. Implementation and review stay on `/implement` and `/review-code`.
+
+Before starting, follow the shared setup in `assets/layout.md` and the ticket backend in `.agentic/config.md` (`assets/ticket-backends.md`).
 
 ## Guardrails
 
 - Do not overwrite `.agentic/spec/`, `.agentic/state.md` ticket history, or any existing `.agentic/phases/NN-*/` contents. Create a **new** numbered folder.
 - Do not invent bugs, error codes, or acceptance criteria. Use only issues the user listed, or ones clearly recorded in `.agentic/state.md` (**Known bugs and debt**) / review notes, with evidence they provided or that is already in the repo.
 - Do not start implementing in this skill. After writing the phase, tell the user to run `/implement` then `/review-code` in fresh sessions.
-- Follow `.agentic/config.md` and this skill's bundled `assets/ticket-backends.md` (`local` / `linear` / `github`). If the backend is unavailable, degrade to `local` for this run and say so.
-- On brownfield repos without `.agentic/state.md`, suggest `/adopt-project` first unless the user only wants a one-off fix outside the ledger (then say so and stop, or do a single small fix without a phase if they insist).
-- If you see a legacy root `spec/` / `state.md` or `development-tracker/`, offer the non-destructive migration in `layout.md` before creating a new phase.
+For a one-off fix outside the ledger, explain that this skill creates a phase. Stop or make a single small fix if the user insists.
 
 ## Procedure
 
@@ -28,7 +28,7 @@ For each issue record:
 
 - Short title
 - **Observed** vs **Expected**
-- **Evidence** (exact error text, status codes, UI behavior). Example shape from the source video's on-screen errors (illustrative only): API `400` / unknown identifier, `403` / insufficient scopes — use the project's real evidence, not these strings, unless the user supplied them.
+- **Evidence** (exact error text, status codes, UI behavior).
 - Layer hint (frontend or backend, not both) when obvious; otherwise ask
 
 If the list is empty, ask for it. Do not invent items to fill a template.
@@ -65,8 +65,7 @@ Apply the same nine ticket rules as `create-plan`. Prefer **one ticket per bug**
 
 Every bug ticket must include Observed / Expected / Evidence and an acceptance criterion that a **regression test** covers the failure.
 
-- `local`: full ticket bodies in the phase `state.md`.
-- `linear` / `github`: after the user approves the breakdown, publish blocker-first to the tracker, then keep the phase `state.md` as a thin index. Config: `.agentic/config.md`.
+Write tickets through the configured backend. Use the new phase ledger for the full local tickets or tracker index.
 
 ### 6. Point the primary ledger at this phase
 

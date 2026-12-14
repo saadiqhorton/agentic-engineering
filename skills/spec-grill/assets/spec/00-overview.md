@@ -25,4 +25,4 @@ Always-present specs:
 - Architecture: `.agentic/spec/07-architecture.md`
 - Milestones: `.agentic/spec/08-milestones.md`
 
-Add one pointer per extra spec you actually wrote (path + one-line what it covers). Do not list source-video extra filenames this project does not have.
+Add one pointer per extra spec you actually wrote (path + one-line what it covers).

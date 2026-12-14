@@ -71,6 +71,12 @@ done
 # amp overlaps agents; still 8 skills in .agents/skills
 ok "project --target all writes official folders (8 skills each), not .copilot or .windsurf"
 
+for skill in create-plan implement; do
+  policy="skills/$skill/agents/openai.yaml"
+  cmp -s "$ROOT/$policy" "$tmp/app/.agents/$policy" || fail "Codex policy missing or changed for $skill"
+done
+ok "project install copies explicit-only Codex policies"
+
 # Default project target is only the shared .agents/skills folder
 "$INSTALL" --project "$tmp/default" >/dev/null
 [ -f "$tmp/default/.agents/skills/spec-grill/SKILL.md" ] || fail "default project target missing .agents/skills"

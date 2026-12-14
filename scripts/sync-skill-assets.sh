@@ -20,7 +20,7 @@ NO_ASSETS=""
 needs() {
   case "$1" in
     # phase-state.md: layout.md migration creates it when a legacy phase has no ledger
-    adopt-project)     echo "layout.md phases.md phase-state.md AGENTS.md adopt-section.md state.md ticket.md config.md ticket-backends.md" ;;
+    adopt-project)     echo "layout.md phases.md phase-state.md AGENTS.md spec/extra.md adopt-section.md state.md ticket.md config.md ticket-backends.md" ;;
     spec-grill)        echo "layout.md phase-state.md AGENTS.md spec config.md ticket-backends.md" ;;
     create-plan)       echo "layout.md phases.md phase-state.md state.md ticket.md config.md ticket-backends.md" ;;
     implement)         echo "layout.md phases.md phase-state.md config.md ticket-backends.md" ;;

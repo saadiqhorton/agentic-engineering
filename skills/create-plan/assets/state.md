@@ -31,12 +31,7 @@ When **Active phase** is a `phases/…` path, `implement` and `review-code` read
 4. Implement only the next unblocked ticket.
 5. Update status and the handoff section before you stop.
 
-Review instruction from the source video (pasted into `state.md` there). After implementation, run it with a fresh agent (`review-code`):
-
-> read @./state.md use sub agents & git worktrees wherever needed. after implementation, spawn fresh, unbiased sub agents to create comprehensive test cases to challenge the development, test whether the acceptance criteria is met, check if design principles are followed correctly, and run the full test suite.
-
-(In this package the ledger path is `.agentic/state.md`, or the active phase ledger under `.agentic/phases/…`.)
-
+Use sub-agents and git worktrees when they help isolate implementation work. After implementation, use `review-code` to run fresh sub-agents. Have them write tests that challenge the implementation, check acceptance criteria and design principles, and run the full test suite.
 
 ## Ticket backend
 

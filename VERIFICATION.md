@@ -22,3 +22,24 @@ User-scope checks used a clean home directory. Project-scope checks used a tempo
 | Cursor, Windsurf / Devin Local | **Partly verified.** Cursor CLI 2026.11.22 installs from `https://cursor.com/install` (provides both `agent` and `cursor-agent`); its bundled code references `~/.cursor/skills` and the compatibility folders `.claude`, `.codex`, `.agents` skills. It has no skill-list command, and `agent plugin marketplace add` and skill discovery need `agent login`. Windsurf/Devin Local and the Cursor app were not run; their paths come from the linked official docs. | **Install verified, discovery documented only.** `./install.sh --project --target cursor` writes `.cursor/skills/`; `--target windsurf` writes `.devin/skills/` (current official Windsurf/Devin Local project path; legacy `.windsurf/skills/` is still read, but the installer uses `.devin/skills/`). Neither app was opened. Cursor also reads `.agents/skills/`, which was discovered by other CLIs above. |
 
 None of the agents above were run end to end on a coding task; verification covers install and discovery, not model behavior.
+
+## Explicit-only skills (disable-model-invocation)
+
+This table reflects documentation as of 2026-12-14. Invocation behavior was not re-tested in each harness. Both `create-plan` and `implement` also instruct agents to wait for an explicit request.
+
+| Harness | Documented behavior | Source |
+| --- | --- | --- |
+| Claude Code | Honors `disable-model-invocation: true`. The user invokes the skill explicitly. | [Claude Code skills](https://code.claude.com/docs/en/skills) |
+| Cursor | Honors the field. The skill enters context only when the user types `/skill-name`. | [Cursor skills](https://cursor.com/docs/context/skills) |
+| Pi | Honors the field and hides the skill from automatic model selection. | [Pi skills](https://docs.pi.dev/latest/skills) |
+| OpenCode | Honors the field with the same effect as `opencode/autoinvoke: false` in metadata. | [OpenCode skills](https://opencode.ai/docs/skills) |
+| OpenAI Codex | Uses `policy.allow_implicit_invocation: false` in `agents/openai.yaml`, which both skills ship. Codex ignores the frontmatter field. | [Codex skills](https://developers.openai.com/codex/skills) |
+| GitHub Copilot | Field undocumented. Treat it as ignored and rely on the skill instructions. | [Copilot agent skills](https://docs.github.com/en/copilot/concepts/customizations/agent-skills) |
+| Gemini CLI | Field undocumented. Treat it as ignored and rely on the skill instructions. | [Gemini CLI skills](https://geminicli.com/docs/cli/skills/) |
+| Windsurf / Devin | Field undocumented. Treat it as ignored and rely on the skill instructions. | [Windsurf skills](https://docs.windsurf.com/windsurf/cascade/skills) |
+| Cline | Field undocumented. Treat it as ignored and rely on the skill instructions. | [Cline skills](https://docs.cline.bot/customization/skills) |
+| Kiro | Field undocumented. Treat it as ignored and rely on the skill instructions. | [Kiro skills](https://kiro.dev/docs/skills/) |
+| Goose | Field undocumented. Treat it as ignored and rely on the skill instructions. | [Goose skills](https://goose-docs.ai/docs/guides/context-engineering/using-skills/) |
+| Amp | Field undocumented. Treat it as ignored and rely on the skill instructions. | [Amp skills](https://ampcode.com/docs/customize/skills) |
+
+The Agent Skills reference validator (`skills-ref` 0.1.1) rejects the frontmatter field. CI checks its boolean type with `scripts/validate.py` and removes the field from temporary copies before running `agentskills validate`.
