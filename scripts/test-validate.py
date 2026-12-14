@@ -228,6 +228,21 @@ def main():
     review_orig = review.read_text()
     for label, path, contents, expected in [
         (
+            "spec-grill missing rounds", skill,
+            skill_orig.replace("round", "batch"),
+            "skills/spec-grill/SKILL.md: must describe interview rounds",
+        ),
+        (
+            "spec-grill missing fact lookup", skill,
+            skill_orig.replace("Look up facts before asking", "Look up facts after asking"),
+            "skills/spec-grill/SKILL.md: must tell agents to look up facts before asking",
+        ),
+        (
+            "review missing test points", review,
+            review_orig.replace("How we'll test this", "Checks"),
+            "skills/review-code/SKILL.md: must name 'How we'll test this'",
+        ),
+        (
             "implement missing handoff status", impl,
             impl_orig.replace("implemented, awaiting review", "implemented"),
             "skills/implement/SKILL.md: must include 'implemented, awaiting review'",
@@ -312,6 +327,26 @@ def main():
             "assets/spec/extra.md: must not mention retired spec slug 02-agent-and-tools"
             in validate.errors,
         )
+
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        spec = root / "assets/spec"
+        spec.mkdir(parents=True)
+        for name in ("00-overview.md", "extra.md"):
+            (spec / name).write_text("## How we'll test this\n")
+        validate.errors.clear()
+        validate.check_test_headings(root)
+        check("both test headings pass", not validate.errors)
+        for name in ("00-overview.md", "extra.md"):
+            path = spec / name
+            path.write_text("### How we'll test this\n")
+            validate.errors.clear()
+            validate.check_test_headings(root)
+            check(
+                f"wrong heading level fails in {name}",
+                validate.errors == [f"assets/spec/{name}: missing '## How we'll test this' heading"],
+            )
+            path.write_text("## How we'll test this\n")
 
     print("all validate.py helper tests passed")
 

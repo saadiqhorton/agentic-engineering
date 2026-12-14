@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-14
+
+### Changed
+
+- Spec and adoption interviews look up facts before asking short rounds of questions in dependency order.
+
+### Added
+
+- Specs record observable checks agreed with the user. Plans cite them in ticket acceptance criteria, and reviews report their results with evidence.
+- Validation checks the test headings and interview and review instructions.
+
 ## [0.6.0] - 2026-12-14
 
 ### Changed

@@ -31,7 +31,7 @@ The active `state.md` is the handoff ledger. Older agents must leave enough in i
 5. Always use the reference images & design spec whenever implementing frontend.
 6. Include blockers that need to be completed before every ticket. Mention spec files an agent needs to read before implementing that ticket.
 7. Start the project with scaffolding and defining project structure cleanly to enforce clean code practices.
-8. Define acceptance criteria for each ticket.
+8. Define acceptance criteria for each ticket. Cite relevant **How we'll test this** points by spec path and check.
 9. Create as few tickets as possible given these constraints.
 
 ### Vertical vs horizontal slices

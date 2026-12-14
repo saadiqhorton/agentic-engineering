@@ -5,6 +5,7 @@ Checks:
   * every skills/*/SKILL.md: frontmatter parses, name == folder, name rules, description <= 1024
   * every assets/... path a SKILL.md mentions exists inside that skill's own folder
   * shipped spec templates use the allowed names and skill text omits retired examples
+  * specs and skills document interview rounds and observable test points
   * bundled skill assets are in sync with ./assets (scripts/sync-skill-assets.sh --check)
   * all JSON manifests parse; root plugin.json validates against the vendored Agent Plugins schema
   * Claude marketplace.json and Codex marketplace.json have their required fields
@@ -82,6 +83,14 @@ RETIRED_SPEC_SLUGS = (
 )
 SOURCE_VIDEO_RE = re.compile(r"source[ -]video", re.I)
 REVIEW_FIX_RE = re.compile(r"\b(?:reviewer(?:\*\*)?\s+may\s+fix|may\s+fix\s+(?:\*\*)?clear)\b", re.I)
+TEST_POINTS = "How we'll test this"
+
+
+def check_test_headings(root=ROOT):
+    for name in ("00-overview.md", "extra.md"):
+        path = root / "assets/spec" / name
+        if not path.is_file() or not re.search(rf"^## {TEST_POINTS}[ \t]*$", path.read_text(), re.M):
+            err(f"assets/spec/{name}: missing '## {TEST_POINTS}' heading")
 
 
 def check_spec_naming(root=ROOT):
@@ -167,7 +176,14 @@ def main():
         body = text[m.end():]
         if folder in {"implement", "review-code"} and "implemented, awaiting review" not in body:
             err(f"{f}: must include 'implemented, awaiting review'")
+        if folder == "spec-grill":
+            if not re.search(r"\bround\b", body, re.I):
+                err(f"{f}: must describe interview rounds")
+            if not re.search(r"\blook up facts before asking\b", body, re.I):
+                err(f"{f}: must tell agents to look up facts before asking")
         if folder == "review-code":
+            if TEST_POINTS not in body:
+                err(f"{f}: must name '{TEST_POINTS}'")
             for section in ("Standards", "Spec"):
                 if not re.search(rf"^#{{2,6}}[ \t]+{section}[ \t]*$", body, re.M):
                     err(f"{f}: missing {section} section")
@@ -182,6 +198,8 @@ def main():
     check_spec_naming()
     if len(errors) == naming_before:
         ok("spec filenames are named for this project's work")
+
+    check_test_headings()
 
     r = subprocess.run([str(ROOT / "scripts/sync-skill-assets.sh"), "--check"], capture_output=True, text=True)
     print(r.stdout.strip(), r.stderr.strip())

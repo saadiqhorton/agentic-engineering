@@ -9,3 +9,7 @@ Reserved always-present names: `00-overview.md`, `06-ui-design.md`, `07-architec
 ## Behavior
 
 ## Acceptance notes
+
+## How we'll test this
+
+- Use the spec's requirement label and name the use case or requirement. Give the agreed command and expected output, or user steps and what they see.
