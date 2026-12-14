@@ -1,0 +1,52 @@
+name: eval
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  behavior:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Install Codex CLI
+        run: npm install --global @openai/codex@0.175.0
+      - name: Authenticate Codex
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [[ -z "$OPENAI_API_KEY" ]]; then
+            echo "::error::Set the OPENAI_API_KEY repository secret to run the behavior eval."
+            exit 1
+          fi
+          printf '%s\n' "$OPENAI_API_KEY" | codex login --with-api-key
+      - name: Run behavior eval
+        env:
+          AE_EVAL_OUT: ${{ runner.temp }}/ae-eval
+          AE_EVAL_SANDBOX: danger-full-access
+        run: evals/run.sh
+      - name: Upload eval logs and generated docs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: behavior-eval
+          include-hidden-files: true
+          path: |
+            ${{ runner.temp }}/ae-eval/*/agent.log
+            ${{ runner.temp }}/ae-eval/*/repo/.agentic/**
+            ${{ runner.temp }}/ae-eval/*/repo/AGENTS.md
+            ${{ runner.temp }}/ae-eval/*/repo/CLAUDE.md
+            ${{ runner.temp }}/ae-eval/*/repo/HEADLESS-QA.md

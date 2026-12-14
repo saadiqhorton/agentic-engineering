@@ -1,0 +1,8 @@
+import unittest
+
+from greet import greeting
+
+
+class GreetingTest(unittest.TestCase):
+    def test_greets_by_name(self):
+        self.assertEqual(greeting("Ada"), "Hello, Ada!")

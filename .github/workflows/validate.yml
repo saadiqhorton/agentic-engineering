@@ -21,6 +21,7 @@ jobs:
         run: pip install -r requirements-ci.txt
       - name: Validate skills, manifests, versions, bundled assets
         run: |
+          python scripts/test-evals.py
           python scripts/test-validate.py
           python scripts/validate.py
       - name: Validate each skill with the Agent Skills reference validator
