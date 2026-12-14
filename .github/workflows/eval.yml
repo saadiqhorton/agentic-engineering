@@ -4,12 +4,25 @@ on:
   workflow_dispatch:
   push:
     tags: ["v*"]
+  pull_request:
+    paths:
+      - "skills/**"
+      - "assets/**"
+      - "evals/**"
+      - "install.sh"
+      - "scripts/sync-skill-assets.sh"
+      - ".github/workflows/eval.yml"
 
 permissions:
   contents: read
 
+concurrency:
+  group: eval-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   behavior:
+    if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && secrets.OLLAMA_API_KEY != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
