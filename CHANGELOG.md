@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.7.1] - 2026-12-14
+
+### Added
+
+- Added a headless behavior eval for greenfield specs, existing-repo adoption, and non-destructive legacy migration. It checks the generated files in an on-demand workflow that also runs when a `v*` release tag is pushed.
+
 ## [0.7.0] - 2026-12-14
 
 ### Changed
