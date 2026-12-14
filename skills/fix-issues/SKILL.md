@@ -84,5 +84,5 @@ Tell the user:
 1. The new folder path and what was written; remind them to **commit `.agentic/`**.
 2. That earlier phases were left untouched.
 3. To run `/implement` in a **new** session (reads **Active phase**).
-4. After each ticket, `/review-code` in a fresh session: unbiased sub-agents add regression tests, then run the repo's **format**, **lint**, and **full test** commands.
+4. When a ticket is `implemented, awaiting review`, run `/review-code` in a fresh session. Check UI changes by hand first. Fresh sub-agents add regression tests, then run format, lint, type checks, and the full test suite. Review reports failures. Route fixes through `/implement`.
 5. When the phase is done, they may set **Active phase** back to `.` for primary ledger work.

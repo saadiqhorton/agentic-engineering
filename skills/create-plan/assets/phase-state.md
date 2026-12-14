@@ -15,7 +15,7 @@ Ledger for **this phase only** (a folder under `.agentic/phases/`). Agents in ne
 2. Read the spec files listed on the ticket (paths relative to this phase folder, or `.agentic/spec/…` for shared product specs).
 3. Implement only the next unblocked ticket.
 4. Update status and the handoff section before you stop.
-5. After each ticket, run `review-code` with fresh sub-agents: regression tests for the bug, then the repo's format, lint, and full test suite.
+5. Run `review-code` in a fresh session when a ticket is `implemented, awaiting review`.
 
 ## Ticket backend
 
@@ -53,6 +53,12 @@ What landed:
 
 What remains:
 
+Implementation checks (exact commands and results):
+
 Review status:
 
-Final checks (format / lint / full suite):
+### Standards
+
+### Spec
+
+Verdict:

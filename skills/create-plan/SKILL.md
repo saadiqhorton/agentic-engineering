@@ -45,7 +45,7 @@ Include blockers so an agent cannot start ticket 7 when ticket 5 is unfinished. 
 For each ticket record at least:
 
 - A short title and a one-agent scope
-- Status (for example `todo`, `blocked`, `in progress`, `done`)
+- Status (`todo` | `blocked` | `in progress` | `implemented, awaiting review` | `changes requested` | `unverified` | `done`)
 - Blockers (other tickets that must be done first)
 - Spec files to read before implementing
 - Acceptance criteria
