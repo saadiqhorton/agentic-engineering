@@ -22,7 +22,8 @@ concurrency:
 
 jobs:
   behavior:
-    if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && secrets.OLLAMA_API_KEY != '') }}
+    # Fork pull requests get no repository secrets, so skip the job instead of failing.
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -35,21 +36,34 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
+      # secrets cannot be read in a job-level if, so the key check lives here.
+      - name: Check for OLLAMA_API_KEY
+        id: key
+        env:
+          OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [[ -n "$OLLAMA_API_KEY" ]]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$EVENT_NAME" == "pull_request" ]]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::OLLAMA_API_KEY is not available for this pull request; skipping the behavior eval."
+          else
+            echo "::error::Set the OLLAMA_API_KEY repository secret to run the behavior eval."
+            exit 1
+          fi
       - name: Install Codex CLI
+        if: steps.key.outputs.available == 'true'
         run: npm install --global @openai/codex@0.175.0
       - name: Run behavior eval
+        if: steps.key.outputs.available == 'true'
         env:
           OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
           AE_EVAL_OUT: ${{ runner.temp }}/ae-eval
           AE_EVAL_SANDBOX: danger-full-access
-        run: |
-          if [[ -z "$OLLAMA_API_KEY" ]]; then
-            echo "::error::Set the OLLAMA_API_KEY repository secret to run the behavior eval."
-            exit 1
-          fi
-          evals/run.sh
+        run: evals/run.sh
       - name: Upload eval logs and generated docs
-        if: always()
+        if: always() && steps.key.outputs.available == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: behavior-eval
