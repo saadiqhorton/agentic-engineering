@@ -22,7 +22,7 @@ Before starting, follow the shared setup in `assets/layout.md` and the ticket ba
 
 ## Review report
 
-Write the same report in the active ledger and to the user. End with a one-line verdict of `done`, `changes requested`, or `unverified`.
+Write the same report in the active ledger (under the reviewed ticket) and to the user. Use exactly two headings, `Standards` then `Spec`, even when a section is short, and end with a one-line verdict of `done`, `changes requested`, or `unverified`. Do not fold the two sections into one list.
 
 ### Standards
 
